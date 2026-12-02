@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Borang Entry Aktiviti – PMK</title>
+  <style>
+    :root {
+      --blue: #003366;
+      --blue-light: #005aad;
+      --gold: #c8a84b;
+      --bg: #f0f4f8;
+      --white: #ffffff;
+      --border: #d1d9e0;
+      --text: #1f2328;
+      --muted: #57606a;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
+      color: #fff; padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .logo-circle {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--gold); color: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 14px; letter-spacing: .5px; flex-shrink: 0;
+    }
+    header h1 { font-size: 17px; font-weight: 700; }
+    header p { font-size: 12px; opacity: .85; margin-top: 2px; }
+    .back-link { color: rgba(255,255,255,.85); font-size: 13px; text-decoration: none; }
+    .back-link:hover { color: #fff; }
+
+    /* Container */
+    .container { max-width: 680px; margin: 32px auto; padding: 0 16px 40px; }
+
+    /* Card */
+    .card {
+      background: var(--white); border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08); overflow: hidden;
+    }
+    .card-header {
+      background: var(--blue); color: #fff;
+      padding: 16px 24px; font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-body { padding: 24px; }
+
+    /* Form */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .4px; }
+    label .req { color: var(--red); margin-left: 2px; }
+    select, input[type="text"], input[type="date"] {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: 7px; font-size: 14px; color: var(--text);
+      background: #fff; transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    select:focus, input:focus {
+      border-color: var(--blue-light);
+      box-shadow: 0 0 0 3px rgba(0,90,173,.12);
+    }
+
+    /* Upload zone */
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: 8px;
+      padding: 28px 20px; text-align: center; cursor: pointer;
+      transition: border-color .2s, background .2s;
+      background: #f8fafc;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--blue-light); background: #eef4ff;
+    }
+    .upload-zone .icon { font-size: 36px; margin-bottom: 8px; }
+    .upload-zone p { color: var(--muted); font-size: 13px; }
+    .upload-zone strong { color: var(--blue); }
+    #file-input { display: none; }
+
+    /* File preview */
+    .file-preview {
+      display: none; align-items: center; gap: 10px;
+      background: #eef4ff; border: 1px solid #bcd3f7;
+      border-radius: 7px; padding: 10px 14px; margin-top: 10px;
+    }
+    .file-preview .file-icon { font-size: 22px; }
+    .file-preview .file-info { flex: 1; }
+    .file-preview .file-name { font-weight: 600; font-size: 13px; color: var(--blue); }
+    .file-preview .file-size { font-size: 12px; color: var(--muted); }
+    .file-preview .btn-remove {
+      background: none; border: none; cursor: pointer;
+      color: var(--red); font-size: 18px; padding: 0 4px;
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%; padding: 13px; background: var(--blue);
+      color: #fff; border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: background .2s; margin-top: 8px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover:not(:disabled) { background: var(--blue-light); }
+    .btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* Status */
+    .status-box {
+      display: none; border-radius: 8px; padding: 14px 18px;
+      margin-top: 16px; font-size: 14px; font-weight: 500;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .status-box.loading { background: #eef4ff; border: 1px solid #bcd3f7; color: var(--blue); }
+    .status-box.success { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+    .status-box.error   { background: #fef2f2; border: 1px solid #fca5a5; color: var(--red); }
+    .status-box.hidden  { display: none !important; }
+    .spinner {
+      width: 18px; height: 18px; border: 3px solid #bcd3f7;
+      border-top-color: var(--blue); border-radius: 50%;
+      animation: spin .8s linear infinite; flex-shrink: 0; margin-top: 1px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Reset button */
+    .btn-reset {
+      width: 100%; padding: 10px; background: none;
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--muted); font-size: 13px; cursor: pointer;
+      margin-top: 8px; transition: background .2s;
+    }
+    .btn-reset:hover { background: var(--bg); }
+
+    /* Config note */
+    .config-note {
+      background: #fffbeb; border: 1px solid #fcd34d;
+      border-radius: 8px; padding: 12px 16px; margin-bottom: 20px;
+      font-size: 13px; color: #92400e;
+    }
+    .config-note strong { display: block; margin-bottom: 4px; }
+
+    @media(max-width:500px) { .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo-circle">PMK</div>
+    <div>
+      <h1>Politeknik Melaka</h1>
+      <p>Sistem Entry Aktiviti &amp; Pelaporan</p>
+    </div>
+  </div>
+  <a href="index.html" class="back-link">← Dashboard</a>
+</header>
+
+<div class="container">
+
+  <!-- Config reminder — boleh padam selepas setup selesai -->
+  <div class="config-note" id="config-note">
+    <strong>⚙️ Langkah Setup (Sekali Sahaja)</strong>
+    1. Buka <a href="https://script.google.com" target="_blank">script.google.com</a> → New Project → Paste kandungan <code>Code.gs</code><br>
+    2. Ubah <code>CONFIG.SPREADSHEET_ID</code> dan <code>CONFIG.DRIVE_FOLDER_ID</code> dalam kod<br>
+    3. Run <code>setupSheet()</code> → kemudian <code>scanAndMapDriveFiles()</code><br>
+    4. Deploy → Web App → <em>Execute as: Me</em>, <em>Who has access: Anyone</em><br>
+    5. Copy URL deployment → gantikan nilai <code>APPS_SCRIPT_URL</code> dalam fail ini<br>
+    <span style="margin-top:6px;display:block;font-style:italic">Selepas selesai, padamkan nota ini dari borang.html</span>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      📋 Borang Entry Aktiviti Baharu
+    </div>
+    <div class="card-body">
+      <form id="entry-form" onsubmit="submitForm(event)">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tahun">Tahun <span class="req">*</span></label>
+            <select id="tahun" required>
+              <option value="">— Pilih Tahun —</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bulan">Bulan <span class="req">*</span></label>
+            <select id="bulan" required>
+              <option value="">— Pilih Bulan —</option>
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Mac</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Jun</option>
+              <option value="7">Julai</option>
+              <option value="8">Ogos</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Disember</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tajuk">Tajuk Aktiviti / Program <span class="req">*</span></label>
+          <input type="text" id="tajuk" placeholder="Contoh: PROGRAM CAKNA KOMUNITI KEMBARA KASIH 2026" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tarikh">Tarikh Aktiviti <span class="req">*</span></label>
+            <input type="text" id="tarikh" placeholder="Contoh: 15/11/2026 atau 10-12/11/2026" required>
+          </div>
+          <div class="form-group">
+            <label for="peringkat">Peringkat <span class="req">*</span></label>
+            <select id="peringkat" required>
+              <option value="">— Pilih Peringkat —</option>
+              <option value="Politeknik">Politeknik</option>
+              <option value="Negeri">Negeri</option>
+              <option value="Kebangsaan">Kebangsaan</option>
+              <option value="Antarabangsa">Antarabangsa</option>
+              <option value="Komuniti">Komuniti</option>
+              <option value="Institusi">Institusi</option>
+              <option value="JPPKK">JPPKK</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Upload Laporan PDF <span class="req">*</span></label>
+          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+               ondragover="event.preventDefault();this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="handleDrop(event)">
+            <div class="icon">📄</div>
+            <p><strong>Klik untuk pilih fail</strong> atau seret & lepas di sini</p>
+            <p style="margin-top:4px;font-size:12px;">Format: PDF sahaja • Saiz maksimum: 20MB</p>
+          </div>
+          <input type="file" id="file-input" accept=".pdf" onchange="handleFileSelect(this)">
+          <div class="file-preview" id="file-preview">
+            <span class="file-icon">📄</span>
+            <div class="file-info">
+              <div class="file-name" id="file-name">–</div>
+              <div class="file-size" id="file-size">–</div>
+            </div>
+            <button type="button" class="btn-remove" onclick="removeFile()" title="Buang fail">✕</button>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div class="status-box hidden" id="status-box">
+          <div id="status-icon"></div>
+          <div id="status-msg"></div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-submit">
+          <span>✅</span> Hantar Laporan
+        </button>
+        <button type="button" class="btn-reset" onclick="resetForm()">↺ Reset Borang</button>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // UBAH URL INI selepas deploy Apps Script
+  // ============================================================
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxQlZPU_h4n9I0-rcbw97NjkwYf_OOZYDbLzGTm2HOL72O_xDCtGOY1OWVl1uLWCjGI/exec';
+
+  // ── State ──
+  let selectedFile = null;
+
+  // ── File handling ──
+  function handleFileSelect(input) {
+    const file = input.files[0];
+    if (file) setFile(file);
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('upload-zone').classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type === 'application/pdf') {
+      setFile(file);
+    } else {
+      showStatus('error', '❌ Sila muat naik fail PDF sahaja.');
+    }
+  }
+
+  function setFile(file) {
+    if (file.size > 20 * 1024 * 1024) {
+      showStatus('error', '❌ Saiz fail melebihi 20MB. Sila mampat PDF terlebih dahulu.');
+      return;
+    }
+    selectedFile = file;
+    document.getElementById('file-name').textContent = file.name;
+    document.getElementById('file-size').textContent = formatSize(file.size);
+    document.getElementById('file-preview').style.display = 'flex';
+    document.getElementById('upload-zone').style.display = 'none';
+    hideStatus();
+  }
+
+  function removeFile() {
+    selectedFile = null;
+    document.getElementById('file-input').value = '';
+    document.getElementById('file-preview').style.display = 'none';
+    document.getElementById('upload-zone').style.display = 'block';
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/(1024*1024)).toFixed(1) + ' MB';
+  }
+
+  // ── Status ──
+  function showStatus(type, msg) {
+    const box = document.getElementById('status-box');
+    const iconEl = document.getElementById('status-icon');
+    const msgEl = document.getElementById('status-msg');
+    box.className = 'status-box ' + type;
+    if (type === 'loading') {
+      iconEl.innerHTML = '<div class="spinner"></div>';
+    } else if (type === 'success') {
+      iconEl.textContent = '✅';
+    } else {
+      iconEl.textContent = '❌';
+    }
+    msgEl.innerHTML = msg;
+  }
+
+  function hideStatus() {
+    document.getElementById('status-box').className = 'status-box hidden';
+  }
+
+  // ── Submit ──
+  async function submitForm(e) {
+    e.preventDefault();
+    if (APPS_SCRIPT_URL === 'PASTE_WEB_APP_URL_DI_SINI') {
+      showStatus('error', '⚙️ <strong>Belum dikonfigurasi.</strong> Sila ikut langkah setup di atas dahulu — deploy Apps Script dan paste URL dalam pembolehubah <code>APPS_SCRIPT_URL</code> dalam fail ini.');
+      return;
+    }
+    if (!selectedFile) {
+      showStatus('error', '❌ Sila muat naik fail laporan PDF.');
+      return;
+    }
+
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
+    showStatus('loading', 'Sedang memuat naik laporan ke Google Drive…');
+
+    try {
+      // Encode PDF to Base64
+      const base64 = await fileToBase64(selectedFile);
+
+      const params = new URLSearchParams({
+        tahun:     document.getElementById('tahun').value,
+        bulan:     document.getElementById('bulan').value,
+        tajuk:     document.getElementById('tajuk').value.trim().toUpperCase(),
+        tarikh:    document.getElementById('tarikh').value.trim(),
+        peringkat: document.getElementById('peringkat').value,
+        pdfBase64: base64,
+        pdfName:   selectedFile.name
+      });
+
+      const res  = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: params });
+      const json = await res.json();
+
+      if (json.status === 'ok') {
+        showStatus('success',
+          '✅ <strong>Berjaya!</strong> Laporan telah dimuat naik ke Google Drive dan data telah disimpan.<br>' +
+          '<a href="' + json.viewUrl + '" target="_blank" style="color:#15803d;font-weight:600;">📄 Lihat PDF dalam Drive</a>'
+        );
+        // Reset borang tapi kekalkan Tahun & Bulan
+        const t = document.getElementById('tahun').value;
+        const b = document.getElementById('bulan').value;
+        resetForm();
+        document.getElementById('tahun').value = t;
+        document.getElementById('bulan').value = b;
+      } else {
+        showStatus('error', '❌ <strong>Ralat:</strong> ' + (json.message || 'Cuba semula.'));
+      }
+    } catch (err) {
+      showStatus('error', '❌ <strong>Ralat rangkaian:</strong> ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload  = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ── Reset ──
+  function resetForm() {
+    document.getElementById('entry-form').reset();
+    removeFile();
+    hideStatus();
+  }
+
+  // ── Auto-set current month ──
+  window.addEventListener('load', () => {
+    const now = new Date();
+    document.getElementById('tahun').value = now.getFullYear();
+    document.getElementById('bulan').value = now.getMonth() + 1;
+  });
+</script>
+
+</body>
+</html>

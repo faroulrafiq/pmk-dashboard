@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Aktiviti & Pencapaian – Politeknik Melaka</title>
+<script src="chart.min.js"></script>
+<style>
+  :root {
+    --pmk-blue: #003b6f;
+    --pmk-gold: #c9a84c;
+    --pmk-light: #e8f0f8;
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --border: #d1d9e6;
+    --text: #1a2535;
+    --muted: #5a6a82;
+    --green: #2e7d32;
+    --red: #c62828;
+    --orange: #e65100;
+    --purple: #6a1b9a;
+    --teal: #00695c;
+    --indigo: #283593;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--pmk-blue) 0%, #005aad 100%);
+    color: white;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  header .logo-area { display: flex; align-items: center; gap: 14px; }
+  header .logo-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--pmk-gold);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px; color: var(--pmk-blue);
+    flex-shrink: 0;
+  }
+  header h1 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+  header p { font-size: 12px; opacity: 0.82; margin-top: 2px; }
+  header .header-right { text-align: right; font-size: 12px; opacity: 0.8; }
+  header .header-right span { display: block; }
+
+  /* FILTER BAR */
+  .filter-bar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 28px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .filter-bar label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .filter-bar select, .filter-bar input {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+    min-width: 130px;
+  }
+  .filter-bar input { min-width: 220px; }
+  .btn-reset {
+    background: var(--pmk-blue);
+    color: white;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-reset:hover { background: #005aad; }
+
+  /* MAIN LAYOUT */
+  main { padding: 20px 28px; max-width: 1400px; margin: 0 auto; }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px 18px;
+    border-left: 4px solid var(--pmk-blue);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .kpi-card.gold  { border-color: var(--pmk-gold); }
+  .kpi-card.green { border-color: var(--green); }
+  .kpi-card.red   { border-color: var(--red); }
+  .kpi-card.purple{ border-color: var(--purple); }
+  .kpi-card.teal  { border-color: var(--teal); }
+  .kpi-card.orange{ border-color: var(--orange); }
+  .kpi-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--pmk-blue); line-height: 1; }
+  .kpi-card.gold  .kpi-value { color: #a07a20; }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-card.red   .kpi-value { color: var(--red); }
+  .kpi-card.purple.kpi-value { color: var(--purple); }
+  .kpi-card.teal  .kpi-value { color: var(--teal); }
+  .kpi-card.orange.kpi-value { color: var(--orange); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* CHARTS GRID */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .charts-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .chart-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    border: 1px solid var(--border);
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pmk-blue);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--pmk-light);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .chart-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px; height: 16px;
+    background: var(--pmk-gold);
+    border-radius: 2px;
+  }
+  canvas { max-height: 240px; }
+
+  /* TABLE */
+  .table-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    border: 1px solid var(--border);
+    margin-bottom: 22px;
+  }
+  .table-info { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th {
+    background: var(--pmk-blue);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) { background: #f8fafd; }
+  tbody tr:hover { background: var(--pmk-light); }
+  tbody td { padding: 9px 12px; border-bottom: 1px solid #eef2f8; vertical-align: top; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-politeknik  { background: #e3eaf8; color: var(--indigo); }
+  .badge-negeri      { background: #fff8e1; color: #f57f17; }
+  .badge-kebangsaan  { background: #e8f5e9; color: var(--green); }
+  .badge-antarabangsa{ background: #fce4ec; color: var(--red); }
+  .badge-komuniti    { background: #f3e5f5; color: var(--purple); }
+  .badge-institusi   { background: #e0f2f1; color: var(--teal); }
+  .badge-jppkk       { background: #fff3e0; color: var(--orange); }
+  .badge-other       { background: #f5f5f5; color: #616161; }
+
+  .pagination { display: flex; gap: 6px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+  .page-btn {
+    padding: 5px 11px; border: 1px solid var(--border);
+    border-radius: 5px; background: white; cursor: pointer; font-size: 12px;
+  }
+  .page-btn.active { background: var(--pmk-blue); color: white; border-color: var(--pmk-blue); }
+  .page-btn:hover:not(.active) { background: var(--pmk-light); }
+
+  /* RESPONSIVE */
+  @media(max-width:900px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .charts-grid-3 { grid-template-columns: 1fr; }
+    main { padding: 14px; }
+    header { padding: 14px 16px; }
+    .filter-bar { padding: 8px 14px; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-circle">PMK</div>
+    <div>
+      <h1>Dashboard Aktiviti, Pencapaian &amp; Program</h1>
+      <p>Politeknik Melaka (PMK) &mdash; Bahagian Hal Ehwal Pelajar &amp; Alumni / Jabatan</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="kpi-total-label">Jumlah Rekod</span>
+    <span id="kpi-total-header" style="font-size:28px;font-weight:900;color:var(--pmk-gold)">–</span>
+    <span>aktiviti dikumpul</span>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <label>Tahun:</label>
+  <select id="filter-year" onchange="applyFilters()">
+    <option value="all">Semua Tahun</option>
+    <option value="2024">2024</option>
+    <option value="2025">2025</option>
+    <option value="2026">2026</option>
+  </select>
+  <label>Bulan:</label>
+  <select id="filter-month" onchange="applyFilters()">
+    <option value="all">Semua Bulan</option>
+    <option value="1">Januari</option>
+    <option value="2">Februari</option>
+    <option value="3">Mac</option>
+    <option value="4">April</option>
+    <option value="5">Mei</option>
+    <option value="6">Jun</option>
+    <option value="7">Julai</option>
+    <option value="8">Ogos</option>
+    <option value="9">September</option>
+    <option value="10">Oktober</option>
+    <option value="11">November</option>
+    <option value="12">Disember</option>
+  </select>
+  <label>Peringkat:</label>
+  <select id="filter-level" onchange="applyFilters()">
+    <option value="all">Semua Peringkat</option>
+    <option value="Politeknik">Politeknik</option>
+    <option value="Negeri">Negeri</option>
+    <option value="Kebangsaan">Kebangsaan</option>
+    <option value="Antarabangsa">Antarabangsa</option>
+    <option value="Komuniti">Komuniti</option>
+    <option value="Institusi">Institusi</option>
+    <option value="JPPKK">JPPKK</option>
+  </select>
+  <label>Cari:</label>
+  <input type="text" id="filter-search" placeholder="Cari nama aktiviti..." oninput="applyFilters()">
+  <button class="btn-reset" onclick="resetFilters()">&#x21BA; Set Semula</button>
+</div>
+
+<main>
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Jumlah Aktiviti</div>
+      <div class="kpi-value" id="kpi-total">–</div>
+      <div class="kpi-sub">semua tahun</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-label">2024</div>
+      <div class="kpi-value" id="kpi-2024">–</div>
+      <div class="kpi-sub">aktiviti</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">2025</div>
+      <div class="kpi-value" id="kpi-2025">–</div>
+      <div class="kpi-sub">aktiviti</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">2026</div>
+      <div class="kpi-value" id="kpi-2026">–</div>
+      <div class="kpi-sub">aktiviti</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Antarabangsa</div>
+      <div class="kpi-value" id="kpi-intl">–</div>
+      <div class="kpi-sub">aktiviti</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Kebangsaan</div>
+      <div class="kpi-value" id="kpi-kebangsaan">–</div>
+      <div class="kpi-sub">aktiviti</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Komuniti</div>
+      <div class="kpi-value" id="kpi-komuniti">–</div>
+      <div class="kpi-sub">aktiviti</div>
+    </div>
+  </div>
+
+  <!-- ROW 1: Bar + Pie -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Aktiviti Per Bulan (Mengikut Tahun)</div>
+      <canvas id="chartMonthly"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Pecahan Peringkat Aktiviti</div>
+      <canvas id="chartLevel"></canvas>
+    </div>
+  </div>
+
+  <!-- ROW 2: 3 charts -->
+  <div class="charts-grid-3">
+    <div class="chart-card">
+      <div class="chart-title">Perbandingan Tahunan</div>
+      <canvas id="chartYearly"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Peringkat Mengikut Tahun</div>
+      <canvas id="chartLevelYear"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Bulan Paling Aktif (2025)</div>
+      <canvas id="chartTop2025"></canvas>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <div class="chart-title">Senarai Lengkap Aktiviti</div>
+    <div class="table-info" id="table-info"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Tahun</th>
+            <th>Bulan</th>
+            <th>Nama Aktiviti / Program</th>
+            <th>Tarikh</th>
+            <th>Peringkat</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<footer>
+  Dashboard Aktiviti &amp; Pencapaian &mdash; Politeknik Melaka &bull; Data: 2024–2026 &bull; Dijana oleh IBM Bob
+</footer>
+
+<script>
+// ============================================================
+// CONFIG — UBAH URL INI selepas deploy Apps Script
+// ============================================================
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxQlZPU_h4n9I0-rcbw97NjkwYf_OOZYDbLzGTm2HOL72O_xDCtGOY1OWVl1uLWCjGI/exec';
+
+// ============================================================
+// DATA – dikumpul dari Excel 2024 + folder aktiviti 2025 & 2026
+// (Ini adalah data lama sebagai fallback jika Sheets tidak tersedia)
+// ============================================================
+const RAW_DATA = [
+  // ---- 2024 (dari DATA 2024.xlsx) ----
+  {tahun:2024, bulan:1, tajuk:"WATIKAH DUTA SUKARELAWAN TMM2024 – 10 PELAJAR POLITEKNIK MELAKA", tarikh:"01/01/2024", peringkat:"Negeri", laporan:"2024/JANUARI/1. WATIKAH DUTA SUKARELAWAN TMM2024/TAHUN MELAWAT MELAKA 2024 (TMM2024) - WATIKAH DUTA SUKARELAWAN TMM2024 10 PELAJAR POLITEKNIK MELAKA.pdf"},
+  {tahun:2024, bulan:1, tajuk:"GERAKAN PENGGUNA SISWA PMK – SMART CONSUMER LOVE WORLD", tarikh:"04/01/2024", peringkat:"Negeri", laporan:"2024/JANUARI/2. GERAKAN PENGGUNA SISWA PMK/GERAKAN PENGGUNA SISWA PMK - SMART CONSUMER LOVE WORLD.pdf"},
+  {tahun:2024, bulan:1, tajuk:"Rancangan LENSA IPT: PERANAN UNIVERSITI MEMPERKASA STEM", tarikh:"05/01/2024", peringkat:"Kebangsaan", laporan:"2024/JANUARI/3. RANCANGAN LENSA IPT/RANCANGAN LENSA IPT - PERANAN UNIVERSITI MEMPERKASA STEM OLEH SR HJ RAZALI BIN JOHARI.pdf"},
+  {tahun:2024, bulan:1, tajuk:"Pertandingan Debat Kepenggunaan Antara IPT 2024 Kebangsaan", tarikh:"12-15/01/2024", peringkat:"Kebangsaan", laporan:"2024/JANUARI/4. PERTANDINGAN DEBAT/PERTANDINGAN DEBAT KEPENGGUNAAN ANTARA INSTITUSI PENGAJIAN TINGGI 2024 KEBANGSAAN.pdf"},
+  {tahun:2024, bulan:1, tajuk:"Kursus Pelesenan Mate Domestik <500GT Open", tarikh:"14/01/2024", peringkat:"Politeknik", laporan:"2024/JANUARI/5. KURSUS PELESENAN MATE DOMESTIK 500GT OPEN/KURSUS PELESENAN MATE DOMESTIK 500GT OPEN.pdf"},
+  {tahun:2024, bulan:1, tajuk:"PROGRAM SATU HATI SURI PMK ANJURAN PUSPANITA PMK", tarikh:"18/01/2024", peringkat:"Politeknik", laporan:"2024/JANUARI/6. PROGRAM SATU HATI SURI PMK ANJURAN PUSPANITA PMK/MERIAH PROGRAM SATU HATI SURI PMK ANJURAN PUSPANITA PMK.pdf"},
+  {tahun:2024, bulan:1, tajuk:"Jerayawara Kembara Bermotor Sempena Jubli Perak 25 Tahun & Outreach PMK", tarikh:"23-24/01/2024", peringkat:"Politeknik", laporan:"2024/JANUARI/7. JERAYAWARA KEMBARA BERMOTOR/JERAYAWARA KEMBARA BERMOTOR SEMPENA SAMBUTAN JUBLI PERAK 25 TAHUN DAN OUTREACH POLITEKNIK MELAKA.pdf"},
+  {tahun:2024, bulan:1, tajuk:"Bengkel TOT Pemimpin Program WAGGGS 2024", tarikh:"27/01/2024", peringkat:"Negeri", laporan:"2024/JANUARI/8. BENGKEL TRAINING OF TRAINER (TOT) PEMIMPIN PROGRAM WAGGGS 2024/BENGKEL TRAINING OF TRAINER (TOT) PEMIMPIN PROGRAM WAGGGS 2024.pdf"},
+  {tahun:2024, bulan:2, tajuk:"CSR SISWA SISWI BAHARU SESI II 2023/2024", tarikh:"02/02/2024", peringkat:"Politeknik", laporan:"2024/FEBRUARI/1. CSR SISWA SISWI BAHARU SESI II 20232024/CSR SISWA SISWI BAHARU SESI II 2023-2024.pdf"},
+  {tahun:2024, bulan:2, tajuk:"PERLAWANAN PERSAHABATAN BADMINTON PMK & KOLEJ KOMUNITI BUKIT BERUANG", tarikh:"02/02/2024", peringkat:"Institusi", laporan:"2024/FEBRUARI/2. PERLAWANAN PERSAHABATAN BADMINTON PMK & KKBB/PERLAWANAN PERSAHABATAN BADMINTON PMK & KKBB.pdf"},
+  {tahun:2024, bulan:2, tajuk:"Majlis Sambutan Jubli Perak 25 Tahun PMK & Anugerah Kecemerlangan Pelajar", tarikh:"16/02/2024", peringkat:"Politeknik", laporan:"2024/FEBRUARI/3. JUBLI PERAK/MAJLIS SAMBUTAN JUBLI PERAK POLITEKNIK MELAKA KE-25.pdf"},
+  {tahun:2024, bulan:2, tajuk:"PEMBACA LAFAZ IKRAR RUKUN NEGARA – WACANA ILMU KEMERDEKAAN", tarikh:"20/02/2024", peringkat:"Negeri", laporan:"2024/FEBRUARI/4. PEMBACA LAFAZ IKRAR RUKUN NEGARA/PEMBACA LAFAZ IKRAR RUKUN NEGARA.pdf"},
+  {tahun:2024, bulan:2, tajuk:"Anugerah eUsahawan Subject Matter Expert – Majlis APPRECIATION NIGHT 2024", tarikh:"20/02/2024", peringkat:"Kebangsaan", laporan:"2024/FEBRUARI/5. ANUGERAH EUSAHAWAN SUBJECT MATTER EXPERT/ANUGERAH EUSAHAWAN SUBJECT MATTER EXPERT.pdf"},
+  {tahun:2024, bulan:2, tajuk:"Kunjungan Delegasi BAKORMA (Badan Koordinasi Mahasiswa Politeknik Indonesia)", tarikh:"23/02/2024", peringkat:"Antarabangsa", laporan:"2024/FEBRUARI/6. DELEGASI BAKORMA KE POLITEKNIK MELAKA/DELEGASI BAKORMA KE POLITEKNIK MELAKA.pdf"},
+  {tahun:2024, bulan:2, tajuk:"LAWATAN PPI MESAC @ MAJLIS REKABENTUK MALAYSIA", tarikh:"22/02/2024", peringkat:"Politeknik", laporan:"2024/FEBRUARI/7. LAWATAN PPI MESAC@ MAJLIS REKABENTUK MALAYSIA/LAWATAN PPI MESAC@ MAJLIS REKABENTUK MALAYSIA.pdf"},
+  {tahun:2024, bulan:2, tajuk:"Sukarelawan Kejohanan Catur Commonwealth Chess Championship 2023/2024", tarikh:"19-28/02/2024", peringkat:"Antarabangsa", laporan:"2024/FEBRUARI/8. SUKARELAWAN KEJOHANAN CATUR COMMONWEALTH CHESS CHAMPIONSHIP/SUKARELAWAN KEJOHANAN CATUR COMMONWEALTH CHESS CHAMPIONSHIP.pdf"},
+  {tahun:2024, bulan:2, tajuk:"Program Gotong Royong Madani – Felda Hutan Percha (CESAC)", tarikh:"28/02/2024", peringkat:"Politeknik", laporan:"2024/FEBRUARI/9. PROGRAM GOTONG ROYONG MADANI/PROGRAM GOTONG ROYONG MADANI.pdf"},
+  {tahun:2024, bulan:2, tajuk:"PROGRAM 'UPGRADE YOUR E-MAAN' 2024 POLITEKNIK MELAKA", tarikh:"27/02/2024", peringkat:"Komuniti", laporan:"2024/FEBRUARI/10. PROGRAM 'UPGRADE YOUR E-MAAN'/PROGRAM 'UPGRADE YOUR E-MAAN'.pdf"},
+  {tahun:2024, bulan:2, tajuk:"PROGRAM BAKTI SISWA PEMBIMBING RAKAN SISWA (PRS) POLITEKNIK MELAKA", tarikh:"27/02/2024", peringkat:"Komuniti", laporan:"2024/FEBRUARI/11. PROGRAM BAKTI SISWA PEMBIMBING RAKAN SISWA (PRS) POLITEKNIK MELAKA/PROGRAM BAKTI SISWA PEMBIMBING RAKAN SISWA (PRS).pdf"},
+  // Apr
+  {tahun:2024, bulan:4, tajuk:"MISI CSR POST BANJIR PT. MELANA", tarikh:"Apr 2024", peringkat:"Komuniti", laporan:"2024/APRIL/1. MISI CSR POST BANJIR PT. MELANA/MISI CSR POST BANJIR PT. MELANA.pdf"},
+  {tahun:2024, bulan:4, tajuk:"PROGRAM PPI KURSUS BAIKPULIH ALATAN ELEKTRONIK (DEE30052)", tarikh:"Apr 2024", peringkat:"Politeknik", laporan:"2024/APRIL/2. PROGRAM PPI KURSUS BAIKPULIH ALATAN ELEKTRONIK (DEE30052)/PROGRAM PPI KURSUS BAIKPULIH ALATAN ELEKTRONIK (DEE30052).pdf"},
+  {tahun:2024, bulan:4, tajuk:"HARI KERJAYA SESI 2 2023/2024 POLITEKNIK MELAKA", tarikh:"Apr 2024", peringkat:"Politeknik", laporan:"2024/APRIL/3. HARI KERJAYA SESI 2 2023 2024 POLITEKNIK MELAKA/HARI KERJAYA SESI 2 2023 2024 POLITEKNIK MELAKA.pdf"},
+  {tahun:2024, bulan:4, tajuk:"MESAC @ WORLD EARTH DAY 2024", tarikh:"Apr 2024", peringkat:"Negeri", laporan:"2024/APRIL/4. MESAC @WORLD EARTH DAY 2024/MESAC @WORLD EARTH DAY 2024.pdf"},
+  {tahun:2024, bulan:4, tajuk:"LET'S PAINT THE WALL @ NASOM MELAKA WITH COMMERS", tarikh:"Apr 2024", peringkat:"Komuniti", laporan:"2024/APRIL/5. LET_S PAINT THE WALL @ NASOM MELAKA WITH COMMERS/LET_S PAINT THE WALL @ NASOM MELAKA WITH COMMERS.pdf"},
+  {tahun:2024, bulan:4, tajuk:"MAJLIS ANUGERAH KETUA JABATAN DAN JAMUAN AIDILFITRI JKM", tarikh:"Apr 2024", peringkat:"Politeknik", laporan:"2024/APRIL/6. MAJLIS ANUGERAH KETUA JABATAN DAN JAMUAN AIDILFITRI JKM/MAJLIS ANUGERAH KETUA JABATAN DAN JAMUAN AIDILFITRI JKM.pdf"},
+  {tahun:2024, bulan:4, tajuk:"MESYUARAT JPI PMK DAN MAJLIS PENYERAHAN WATIKAH", tarikh:"Apr 2024", peringkat:"Politeknik", laporan:"2024/APRIL/7. MESYUARAT JPI PMK DAN MAJLIS PENYERAHAN WATIKAH/MESYUARAT JPI PMK DAN MAJLIS PENYERAHAN WATIKAH.pdf"},
+  {tahun:2024, bulan:4, tajuk:"PERTANDINGAN I-SEE 2024", tarikh:"Apr 2024", peringkat:"Kebangsaan", laporan:"2024/APRIL/8. PERTANDINGAN I-SEE 2024/PERTANDINGAN I-SEE 2024.pdf"},
+  {tahun:2024, bulan:4, tajuk:"CSR XPDC AL-GEBRA", tarikh:"Apr 2024", peringkat:"Komuniti", laporan:"2024/APRIL/9. CSR XPDC AL-GEBRA/CSR XPDC AL-GEBRA.pdf"},
+  {tahun:2024, bulan:4, tajuk:"LAWATAN PPI KE MISDEC", tarikh:"Apr 2024", peringkat:"Politeknik", laporan:"2024/APRIL/10. LAWATAN PPI KE (MISDEC)/LAWATAN PPI KE (MISDEC).pdf"},
+  // Disember 2024
+  {tahun:2024, bulan:12, tajuk:"PROGRAM SANTUNI MADANI KEMENTERIAN PENDIDIKAN TINGGI (KPT)", tarikh:"Dis 2024", peringkat:"Kebangsaan", laporan:"2024/DISEMBER/1. PROGRAM SANTUNI MADANI KEMENTERIAN PENDIDIKAN TINGGI (KPT)/PROGRAM SANTUNI MADANI KEMENTERIAN PENDIDIKAN TINGGI (KPT).pdf"},
+  {tahun:2024, bulan:12, tajuk:"MISI BANTUAN MANGSA BANJIR GEMENCHEH, NEGERI SEMBILAN", tarikh:"Dis 2024", peringkat:"Negeri", laporan:"2024/DISEMBER/2. MISI BANTUAN MANGSA BANJIR GEMENCHEH, NEGERI SEMBILAN/MISI BANTUAN MANGSA BANJIR GEMENCHEH, NEGERI SEMBILAN.pdf"},
+
+  // ---- 2025 (dari folder aktiviti) ----
+  // JANUARI
+  {tahun:2025, bulan:1, tajuk:"PELAJAR JKM PMK MENGUKIR KEJAYAAN SUKARELAWAN YSS DI SARAWAK", tarikh:"13/01/2025", peringkat:"Kebangsaan", laporan:"2025/JANUARI/PELAJAR JKM POLITEKNIK MELAKA MENGUKIR KEJAYAAN SUKARELAWAN YSS DI SARAWAK.pdf"},
+  {tahun:2025, bulan:1, tajuk:"PROGRAM SANTUNI MADANI KPT@KSB SIRI 6.0 2025", tarikh:"12/01/2025", peringkat:"Kebangsaan", laporan:"2025/JANUARI/2. PROGRAM SANTUNI MADANI KPT@KSB SIRI 6.0 2025 BERSAMA POLITEKNIK MELAKA/PROGRAM SANTUNI MADANI KPT@KSB SIRI 6.0 2025 BERSAMA POLITEKNIK MELAKA.pdf"},
+  {tahun:2025, bulan:1, tajuk:"PROMOSI KEMASUKAN PMK – WAKIL RAKYAT BERTEMU RAKYAT DUN KUALA LINGGI", tarikh:"12/01/2025", peringkat:"Negeri", laporan:"2025/JANUARI/3. PROMOSI KEMASUKAN POLITEKNIK MELAKA DI PROGRAM WAKIL RAKYAT BERTEMU RAKYAT DUN KUALA LINGGI/PROMOSI KEMASUKAN POLITEKNIK MELAKA.pdf"},
+  {tahun:2025, bulan:1, tajuk:"BENGKEL & TAKLIMAT PENAWARAN PROGRAM BAHARU DENGAN KERJASAMA ULPL", tarikh:"28/01/2025", peringkat:"Politeknik", laporan:"2025/JANUARI/4. BENGKEL & TAKLIMAT PENAWARAN PROGRAM BAHARU DENGAN KERJASAMA ULPL/BENGKEL & TAKLIMAT PENAWARAN PROGRAM BAHARU DENGAN KERJASAMA ULPL.pdf"},
+  // FEBRUARI
+  {tahun:2025, bulan:2, tajuk:"LAPORAN PEMERIKSAAN ASET SEWAAN BERPUSAT ICT DI POLITEKNIK DAN KOLEJ KOMUNITI", tarikh:"05-06/02/2025", peringkat:"Politeknik", laporan:"2025/FEBRUARI/1. LAPORAN PEMERIKSAAN ASET SEWAAN BERPUSAT ICT DI POLITEKNIK DAN KOLEJ KOMUNITI/LAPORAN PEMERIKSAAN ASET SEWAAN BERPUSAT ICT.pdf"},
+  {tahun:2025, bulan:2, tajuk:"PROGRAM CAKNA KOMUNITI: KEMBARA KASIH DUN PENGKALAN BATU", tarikh:"15/02/2025", peringkat:"Komuniti", laporan:"2025/FEBRUARI/2. PROGRAM CAKNA KOMUNITI  KEMBARA KASIH DUN PENGKALAN BATU/PROGRAM CAKNA KOMUNITI  KEMBARA KASIH DUN PENGKALAN BATU.pdf"},
+  {tahun:2025, bulan:2, tajuk:"PROGRAM DISCONNECT TO RECONNECT: TEEN RESILIENCE", tarikh:"22/02/2025", peringkat:"Negeri", laporan:"2025/FEBRUARI/3. PROGRAM DISCONNECT TO RECONNECT  TEEN RESILIENCE/PROGRAM DISCONNECT TO RECONNECT  TEEN RESILIENCE.pdf"},
+  {tahun:2025, bulan:2, tajuk:"TEMPAT KE-3 EKSPLORASI JEJAK MERDEKA – HARI PENGISYTIHARAN KEMERDEKAAN", tarikh:"20/02/2025", peringkat:"Negeri", laporan:"2025/FEBRUARI/4. TEMPAT KE-3 EKSPLORASI JEJAK MERDEKA SEMPENA HARI PENGISYTIHARAN KEMERDEKAAN/TEMPAT KE-3 EKSPLORASI JEJAK MERDEKA.pdf"},
+  {tahun:2025, bulan:2, tajuk:"KEJOHANAN SUKAN ANTARA JABATAN/AGENSI KERAJAAN NEGERI MELAKA KE-5", tarikh:"17-23/02/2025", peringkat:"Negeri", laporan:"2025/FEBRUARI/5. PENYERTAAN STAF PMK DI KEJOHANAN SUKAN ANTARA JABATANAGENSI KERAJAAN NEGERI MELAKA KALI KE-5, TAHUN 2025/PENYERTAAN STAF PMK DI KEJOHANAN SUKAN.pdf"},
+  {tahun:2025, bulan:2, tajuk:"BENGKEL PELAKSANAAN EKSA BERSAMA CHAMPION EKSA", tarikh:"26/02/2025", peringkat:"Politeknik", laporan:"2025/FEBRUARI/6. BENGKEL PELAKSANAAN EKSA BERSAMA CHAMPION EKSA/BENGKEL PELAKSANAAN EKSA BERSAMA CHAMPION EKSA.pdf"},
+  {tahun:2025, bulan:2, tajuk:"KARNIVAL SUKAN POLITEKNIK MELAKA 2025", tarikh:"26/02/2025", peringkat:"Politeknik", laporan:"2025/FEBRUARI/7. KARNIVAL SUKAN POLITEKNIK MELAKA 2025/KARNIVAL SUKAN POLITEKNIK MELAKA 2025.pdf"},
+  {tahun:2025, bulan:2, tajuk:"MESYUARAT PERKESO BERSAMA PEGAWAI PERHUBUNGAN INDUSTRI", tarikh:"26/02/2025", peringkat:"Negeri", laporan:"2025/FEBRUARI/8. MESYUARAT PERKESO BERSAMA PEGAWAI-PEGAWAI PERHUBUNGAN INDUSTRI/MESYUARAT PERKESO BERSAMA PEGAWAI-PEGAWAI PERHUBUNGAN INDUSTRI.pdf"},
+  {tahun:2025, bulan:2, tajuk:"CSR TVET JKE: PEMERKASAAN KOMUNITI MELALUI KEMAHIRAN TEKNIKAL", tarikh:"27/02/2025", peringkat:"Komuniti", laporan:"2025/FEBRUARI/9. CSR TVET JKE PEMERKASAAN KOMUNITI MELALUI KEMAHIRAN TEKNIKAL/CSR TVET JKE PEMERKASAAN KOMUNITI MELALUI KEMAHIRAN TEKNIKAL.pdf"},
+  {tahun:2025, bulan:2, tajuk:"PROGRAM SMART CONSUMER LOVES NATURE: COASTAL CONSERVATION", tarikh:"26/02/2025", peringkat:"Negeri", laporan:"2025/FEBRUARI/11. PROGRAM SMART CONSUMER LOVES NATURE COASTAL CONSERVATION/PROGRAM SMART CONSUMER LOVES NATURE COASTAL CONSERVATION.pdf"},
+  {tahun:2025, bulan:2, tajuk:"CENTRE OF BUILDING TECHNOLOGY (COBTECH) KE ARAH 2-STAR RATING", tarikh:"28/02/2025", peringkat:"JPPKK", laporan:"2025/FEBRUARI/12. CENTRE OF BUILDING TECHNOLOGY (COBTECH) KE ARAH 2-STAR RATING/CENTRE OF BUILDING TECHNOLOGY (COBTECH) KE ARAH 2-STAR RATING.pdf"},
+  {tahun:2025, bulan:2, tajuk:"PERBINCANGAN KOLABORASI & LATIHAN INDUSTRI PMK BERSAMA ECRL SDN BHD", tarikh:"28/02/2025", peringkat:"Politeknik", laporan:"2025/FEBRUARI/10. PERBINCANGAN KOLABORASI DAN LATIHAN INDUSTRI PMK BERSAMA CHINA COMMUNICATIONS CONSTRUCTION (ECRL) SDN BHD/PERBINCANGAN KOLABORASI BERSAMA ECRL.pdf"},
+  // MAC
+  {tahun:2025, bulan:3, tajuk:"PROGRAM MEMASAK DAN AGIHAN BUBUR LAMBUK LAKSAMANA HANG TUAH 2025", tarikh:"08/03/2025", peringkat:"Negeri", laporan:"2025/MAC/1. PROGRAM MEMASAK DAN AGIHAN BUBUR LAMBUK LAKSAMANA HANG TUAH TAHUN 2025/PROGRAM MEMASAK DAN AGIHAN BUBUR LAMBUK LAKSAMANA HANG TUAH TAHUN 2025.pdf"},
+  {tahun:2025, bulan:3, tajuk:"SMILE WITH PMK - SAHABAT KECIL", tarikh:"08/03/2025", peringkat:"Komuniti", laporan:"2025/MAC/2. SMILE WITH PMK \"SAHABAT KECIL\"/SMILE WITH PMK \"SAHABAT KECIL\".pdf"},
+  {tahun:2025, bulan:3, tajuk:"MAJLIS MENANDATANGANI LOI PMK & POLINES", tarikh:"12/03/2025", peringkat:"Antarabangsa", laporan:"2025/MAC/3. MAJLIS MENANDATANGANI LOI PMK & POLINES/MAJLIS MENANDATANGANI LOI PMK & POLINES.pdf"},
+  {tahun:2025, bulan:3, tajuk:"PROGRAM POLYTECHNIC SOCIAL RESPONSIBILITY (PSR) UNTUK MTI", tarikh:"11/03/2025", peringkat:"Komuniti", laporan:"2025/MAC/4. PROGRAM POLYTECHNIC SOCIAL RESPONSIBILITY (PSR) UNTUK MODUL TRANSFORMASI INSAN (MTI)/PROGRAM PSR UNTUK MTI.pdf"},
+  {tahun:2025, bulan:3, tajuk:"PROGRAM KEMBARA KASIH RAMADHAN BERSAMA KOMUNITI 2025", tarikh:"18/03/2025", peringkat:"Komuniti", laporan:"2025/MAC/5. PROGRAM KEMBARA KASIH RAMADHAN BERSAMA KOMUNITI 2025/PROGRAM KEMBARA KASIH RAMADHAN BERSAMA KOMUNITI 2025.pdf"},
+  {tahun:2025, bulan:3, tajuk:"AGIHAN KIT MAKANAN DAPUR SISWA PRS POLITEKNIK MELAKA", tarikh:"19/03/2025", peringkat:"Komuniti", laporan:"2025/MAC/6. AGIHAN KIT MAKANAN DAPUR SISWA PRS POLITEKNIK MELAKA/AGIHAN KIT MAKANAN DAPUR SISWA PRS POLITEKNIK MELAKA.pdf"},
+  {tahun:2025, bulan:3, tajuk:"SUKARELAWAN PMK – PROGRAM MYSaveFood RAMADAN", tarikh:"15/03/2025", peringkat:"Komuniti", laporan:"2025/MAC/7. SUKARELAWAN POLITEKNIK MELAKA MENJAYAKAN PROGRAM MYSaveFood RAMADAN/SUKARELAWAN POLITEKNIK MELAKA MENJAYAKAN PROGRAM MYSaveFood RAMADAN.pdf"},
+  {tahun:2025, bulan:3, tajuk:"PROGRAM MALAM SERIBU BULAN: MENGAPAI KEBERKATAN LAILATULQADAR", tarikh:"22/03/2025", peringkat:"Komuniti", laporan:"2025/MAC/8. PROGRAM MALAM SERIBU BULAN/PROGRAM MALAM SERIBU BULAN.pdf"},
+  {tahun:2025, bulan:3, tajuk:"IHYA RAMADHAN KEMBARA KASIH 1446H", tarikh:"17-21/03/2025", peringkat:"Komuniti", laporan:"2025/MAC/9. IHYA RAMADHAN KEMBARA KASIH 1446H/IHYA RAMADHAN KEMBARA KASIH 1446H.pdf"},
+  // APRIL
+  {tahun:2025, bulan:4, tajuk:"SESI PERBINCANGAN CISEC PMK DAN PERKESO MELAKA", tarikh:"09/04/2025", peringkat:"Negeri", laporan:"2025/APRIL/1. SESI PERBINCANGAN CISEC PMK DAN PERKESO MELAKA/SESI PERBINCANGAN CISEC PMK DAN PERKESO MELAKA.pdf"},
+  {tahun:2025, bulan:4, tajuk:"SIGNING CEREMONY OF LOI – PMK & INSTITUT ASIA MALANG, INDONESIA", tarikh:"21/04/2025", peringkat:"Antarabangsa", laporan:"2025/APRIL/2. SIGNING CEREMONY OF LOI BETWEEN POLITEKNIK MELAKA AND INSTITUT ASIA MALANG,INDONESIA/SIGNING CEREMONY OF LOI.pdf"},
+  {tahun:2025, bulan:4, tajuk:"LAWATAN AKADEMIK KE SPRM: MENYEMAI NILAI INTEGRITI MAHASISWA", tarikh:"21/04/2025", peringkat:"Politeknik", laporan:"2025/APRIL/3. LAWATAN AKADEMIK KE SPRM MENYEMAI NILAI INTEGRITI DALAM KALANGAN MAHASISWA/LAWATAN AKADEMIK KE SPRM.pdf"},
+  {tahun:2025, bulan:4, tajuk:"OPEN DAY PMK 2025 TARIK PENGUNJUNG KE POLITEKNIK MELAKA", tarikh:"17/04/2025", peringkat:"Komuniti", laporan:"2025/APRIL/4. OPEN DAY PMK 2025 TARIK PENGUNJUNG KE POLITEKNIK MELAKA/OPEN DAY PMK 2025 TARIK PENGUNJUNG KE POLITEKNIK MELAKA.pdf"},
+  {tahun:2025, bulan:4, tajuk:"USAHAWAN MUDA DIPERKASA MELALUI PROGRAM IEEP DALAM TALIAN", tarikh:"15/04/2025", peringkat:"Politeknik", laporan:"2025/APRIL/5. USAHAWAN MUDA DIPERKASA MELALUI PROGRAM IEEP SECARA DALAM TALIAN/USAHAWAN MUDA DIPERKASA MELALUI PROGRAM IEEP SECARA DALAM TALIAN.pdf"},
+  {tahun:2025, bulan:4, tajuk:"IEEP BUKA MINDA PELAJAR PROJEK AKHIR BERSAMA ASTANA DIGITAL SDN BHD", tarikh:"30/04/2025", peringkat:"Politeknik", laporan:"2025/APRIL/6. IEEP BUKA MINDA PELAJAR PROJEK AKHIR BERSAMA PENGARAH ASTANA DIGITAL SDN. BHD/IEEP BUKA MINDA PELAJAR PROJEK AKHIR.pdf"},
+  // MEI
+  {tahun:2025, bulan:5, tajuk:"LATIHAN PEMBANGUNAN WEB/APLIKASI BERASASKAN AI", tarikh:"05-06/05/2025", peringkat:"Politeknik", laporan:"2025/MEI/1. LATIHAN PEMBANGUNAN WEBAPLIKASI BERASASKAN TEKNOLOGI ARTIFICIAL INTELLIGENCE (AI)/LATIHAN PEMBANGUNAN WEBAPLIKASI BERASASKAN TEKNOLOGI AI.pdf"},
+  {tahun:2025, bulan:5, tajuk:"POLITEKNIK MELAKA RANGKUL ANUGERAH GEMILANG PELAJAR POLYTECHNIC", tarikh:"07/05/2025", peringkat:"JPPKK", laporan:"2025/MEI/2. POLITEKNIK MELAKA RANGKUL ANUGERAH GEMILANG PELAJAR/POLITEKNIK MELAKA RANGKUL ANUGERAH GEMILANG PELAJAR.pdf"},
+  {tahun:2025, bulan:5, tajuk:"BENGKEL PEMBANGUNAN BAHAN PDP DIGITAL GALAKKAN KREATIVITI PENSYARAH", tarikh:"19/05/2025", peringkat:"Politeknik", laporan:"2025/MEI/3. BENGKEL PEMBANGUNAN BAHAN PDP DIGITAL GALAKKAN KREATIVITI PENSYARAH/BENGKEL PEMBANGUNAN BAHAN PDP DIGITAL GALAKKAN KREATIVITI PENSYARAH.pdf"},
+  {tahun:2025, bulan:5, tajuk:"PENARAFAN 5 STAR RATING UNTUK TECC PMK", tarikh:"07/05/2025", peringkat:"JPPKK", laporan:"2025/MEI/4. PENARAFAN 5 STAR RATING UNTUK TECC PMK/PENARAFAN 5 STAR RATING UNTUK TECC PMK.pdf"},
+  {tahun:2025, bulan:5, tajuk:"BENGKEL PEMBANGUNAN BAHAN DIGITAL MENGGUNAKAN CANVA", tarikh:"13/05/2025", peringkat:"Politeknik", laporan:"2025/MEI/5. BENGKEL PEMBANGUNAN BAHAN DIGITAL MENGGUNAKAN CANVA/BENGKEL PEMBANGUNAN BAHAN DIGITAL MENGGUNAKAN CANVA.pdf"},
+  {tahun:2025, bulan:5, tajuk:"KURSUS 3D PRINTING DI PERKESO MELAKA", tarikh:"31/05/2025", peringkat:"Komuniti", laporan:"2025/MEI/6. KURSUS 3D PRINTING DI PERKESO MELAKA/KURSUS 3D PRINTING DI PERKESO MELAKA.pdf"},
+  // JUN
+  {tahun:2025, bulan:6, tajuk:"PROGRAM LATIHAN KOMPETENSI KEMAHIRAN BELIA CIDB (GAS PIPE FITTING)", tarikh:"03/06/2025", peringkat:"Politeknik", laporan:"2025/JUN/1. PROGRAM LATIHAN KOMPETENSI KEMAHIRAN BELIA CIDB MALAYSIA (GAS PIPE FITTING)/PROGRAM LATIHAN KOMPETENSI KEMAHIRAN BELIA CIDB MALAYSIA.pdf"},
+  {tahun:2025, bulan:6, tajuk:"LAWATAN PENANDAARASAN INOVASI DAN KOMERSIALAN KE FRIM", tarikh:"11/06/2025", peringkat:"Politeknik", laporan:"2025/JUN/2. LAWATAN PENANDAARASAN INOVASI DAN KOMERSIALAN KE FRIM OLEH POLITEKNIK MELAKA/LAWATAN PENANDAARASAN INOVASI DAN KOMERSIALAN KE FRIM.pdf"},
+  {tahun:2025, bulan:6, tajuk:"MESYUARAT JAWATANKUASA PENASIHAT INDUSTRI (JPI) PMK 2025", tarikh:"10/06/2025", peringkat:"Politeknik", laporan:"2025/JUN/3. MESYUARAT JAWATANKUASA PENASIHAT INDUSTRI (JPI) POLITEKNIK MELAKA 2025/MESYUARAT JAWATANKUASA PENASIHAT INDUSTRI (JPI) POLITEKNIK MELAKA 2025.pdf"},
+  {tahun:2025, bulan:6, tajuk:"KEJOHANAN E-SPORTS SEMPENA HARI TVET NEGARA 2025", tarikh:"11-13/06/2025", peringkat:"Kebangsaan", laporan:"2025/JUN/4. KEJOHANAN E-SPORTS SEMPENA HARI TVET NEGARA 2025/KEJOHANAN E-SPORTS SEMPENA HARI TVET NEGARA 2025.pdf"},
+  {tahun:2025, bulan:6, tajuk:"MalPRO & MalPCJam 2025", tarikh:"02-04/06/2025", peringkat:"Kebangsaan", laporan:"2025/JUN/5.  MalPRO & MalPCJam 2025/MalPRO & MalPCJam 2025.pdf"},
+  {tahun:2025, bulan:6, tajuk:"PERBINCANGAN KOLABORASI PMK & SEAMASTER", tarikh:"20/06/2025", peringkat:"Komuniti", laporan:"2025/JUN/6. PERBINCANGAN KOLABORASI PERKUKUH KERJASAMA ANTARA POLITEKNIK MELAKA (PMK) & SEAMASTER/PERBINCANGAN KOLABORASI PMK & SEAMASTER.pdf"},
+  {tahun:2025, bulan:6, tajuk:"KEJOHANAN 18TH MALAYSIA FIRA ROBOWORLD CUP 2025", tarikh:"21-26/06/2025", peringkat:"Kebangsaan", laporan:"2025/JUN/7. KEJOHANAN 18TH MALAYSIA FIRA ROBOWORLD CUP 2025/KEJOHANAN 18TH MALAYSIA FIRA ROBOWORLD CUP 2025.pdf"},
+  // JULAI
+  {tahun:2025, bulan:7, tajuk:"AUDIT VERIFIKASI 2 STAR RATING – COBTECH PMK", tarikh:"01/07/2025", peringkat:"JPPKK", laporan:"2025/JULAI/1. AUDIT VERIFIKASI 2 STAR RATING – CENTRE OF BUILDING TECHNOLOGY (COBTECH), POLITEKNIK MELAKA/AUDIT VERIFIKASI 2 STAR RATING.pdf"},
+  {tahun:2025, bulan:7, tajuk:"BENGKEL PEMBANGUNAN STRUKTUR REPOSITORI PAKAR TVET POLYCC", tarikh:"03/07/2025", peringkat:"JPPKK", laporan:"2025/JULAI/2. BENGKEL PEMBANGUNAN STRUKTUR DAN KRITERIA REPOSITORI PAKAR TVET POLYCC/BENGKEL PEMBANGUNAN STRUKTUR DAN KRITERIA REPOSITORI PAKAR TVET POLYCC.pdf"},
+  {tahun:2025, bulan:7, tajuk:"DRONE PILOTING & PROFICIENCY – PERKASA KEMAHIRAN INDUSTRI PELAJAR", tarikh:"02/07/2025", peringkat:"Politeknik", laporan:"2025/JULAI/3. DRONE PILOTING & PROFICIENCY PERKASA KEMAHIRAN INDUSTRI PELAJAR PMK/DRONE PILOTING & PROFICIENCY PERKASA KEMAHIRAN INDUSTRI PELAJAR PMK.pdf"},
+  {tahun:2025, bulan:7, tajuk:"LAWATAN KEPERLUAN FASILITI KE KV MELAKA TENGAH", tarikh:"04/07/2025", peringkat:"Politeknik", laporan:"2025/JULAI/4. LAWATAN KEPERLUAN FASILITI KE KV MELAKA TENGAH/LAWATAN KEPERLUAN FASILITI KE KV MELAKA TENGAH.pdf"},
+  {tahun:2025, bulan:7, tajuk:"PASUKAN POLYCC MELAKA DI MYPOLYCC SPORTS CARNIVAL 2025 MERAIH PINGAT", tarikh:"04/07/2025", peringkat:"JPPKK", laporan:"2025/JULAI/5. PASUKAN POLYCC MELAKA DI MYPOLYCC SPORTS CARNIVAL 2025 MERAIH PINGAT/PASUKAN POLYCC MELAKA DI MYPOLYCC SPORTS CARNIVAL 2025 MERAIH PINGAT.pdf"},
+  {tahun:2025, bulan:7, tajuk:"CELEBRATING CULTURE AND CREATIVITY – PMK", tarikh:"04/07/2025", peringkat:"JPPKK", laporan:"2025/JULAI/6. CELEBRATING CULTURE AND CREATIVITY/CELEBRATING CULTURE AND CREATIVITY.pdf"},
+  {tahun:2025, bulan:7, tajuk:"KURSUS MATE DOMESTIK (500 GT) POLITEKNIK MELAKA", tarikh:"10/07/2025", peringkat:"Komuniti", laporan:"2025/JULAI/7. KURSUS MATE DOMESTIK (500 GT)/KURSUS MATE DOMESTIK (500 GT).pdf"},
+  // OGOS
+  {tahun:2025, bulan:8, tajuk:"AUDIT AKREDITASI PROGRAM DIPLOMA KEJURUTERAAN MEKANIKAL PMK", tarikh:"14/08/2025", peringkat:"JPPKK", laporan:"2025/OGOS/1. AUDIT AKREDITASI PROGRAM DIPLOMA KEJURUTERAAN MEKANIKAL/AUDIT AKREDITASI PROGRAM DIPLOMA KEJURUTERAAN MEKANIKAL.pdf"},
+  {tahun:2025, bulan:8, tajuk:"PROGRAM SAMBUTAN HARI KEBANGSAAN KE-68 DAN PROGRAM CSR", tarikh:"20/08/2025", peringkat:"Komuniti", laporan:"2025/OGOS/2. PROGRAM SAMBUTAN HARI KEBANGSAAN KE-68 DAN PROGRAM CSR/PROGRAM SAMBUTAN HARI KEBANGSAAN KE-68 DAN PROGRAM CSR.pdf"},
+  {tahun:2025, bulan:8, tajuk:"KEMERIAHAN SAMBUTAN BULAN KEBANGSAAN POLITEKNIK MELAKA", tarikh:"21/08/2025", peringkat:"Politeknik", laporan:"2025/OGOS/3. KEMERIAHAN SAMBUTAN BULAN KEBANGSAAN POLITEKNIK MELAKA/KEMERIAHAN SAMBUTAN BULAN KEBANGSAAN POLITEKNIK MELAKA.pdf"},
+  {tahun:2025, bulan:8, tajuk:"POCKET EVENT MERDEKA", tarikh:"23/08/2025", peringkat:"Komuniti", laporan:"2025/OGOS/4. POCKET EVENT MERDEKA/POCKET EVENT MERDEKA.pdf"},
+  {tahun:2025, bulan:8, tajuk:"PROGRAM LEARNING BEYOND BORDERS BENCHMARKING WITH PMK", tarikh:"27/08/2025", peringkat:"Politeknik", laporan:"2025/OGOS/5. program Learning Beyond Borders Benchmarking with Politeknik Melaka/program Learning Beyond Borders Benchmarking with Politeknik Melaka.pdf"},
+  {tahun:2025, bulan:8, tajuk:"AUDIT PENSIJILAN SEMULA ISO 9001:2015 JABATAN KEJURUTERAAN MEKANIKAL", tarikh:"27/08/2025", peringkat:"Politeknik", laporan:"2025/OGOS/6. AUDIT PENSIJILAN SEMULA ISO 90012015 JABATAN KEJURUTERAAN MEKANIKAL, POLITEKNIK MELAKA/AUDIT PENSIJILAN SEMULA ISO 90012015 JKM PMK.pdf"},
+  // SEPTEMBER
+  {tahun:2025, bulan:9, tajuk:"MAJLIS MENANDATANGANI SURAT HASRAT/LOI PMK 2025", tarikh:"09/09/2025", peringkat:"Politeknik", laporan:"2025/SEPTEMBER/1. MAJLIS MENANDATANGANI SURAT LOI, PMK 2025/MAJLIS MENANDATANGANI SURAT LOI, PMK 2025.pdf"},
+  {tahun:2025, bulan:9, tajuk:"PMK GLOBAL SYNERGY: TVET KNOWLEDGE, CULTURE & COMMUNITY (DAY 1)", tarikh:"14/09/2025", peringkat:"Antarabangsa", laporan:"2025/SEPTEMBER/2. PMK GLOBAL SYNERGY TVET KNOWLEDGE, CULTURE & COMMUNITY (DAY 1)/PMK GLOBAL SYNERGY TVET KNOWLEDGE, CULTURE & COMMUNITY (DAY 1).pdf"},
+  {tahun:2025, bulan:9, tajuk:"PMK GLOBAL SYNERGY: TVET KNOWLEDGE, CULTURE & COMMUNITY (DAY 2)", tarikh:"15/09/2025", peringkat:"Antarabangsa", laporan:"2025/SEPTEMBER/3. PMK GLOBAL SYNERGY TVET KNOWLEDGE, CULTURE & COMMUNITY (DAY 2)/PMK GLOBAL SYNERGY TVET KNOWLEDGE, CULTURE & COMMUNITY (DAY 2).pdf"},
+  {tahun:2025, bulan:9, tajuk:"PMK GLOBAL SYNERGY: TVET KNOWLEDGE, CULTURE & COMMUNITY (DAY 3)", tarikh:"16/09/2025", peringkat:"Antarabangsa", laporan:"2025/SEPTEMBER/4. PMK GLOBAL SYNERGY TVET KNOWLEDGE, CULTURE & COMMUNITY (DAY 3)/PMK GLOBAL SYNERGY TVET KNOWLEDGE, CULTURE & COMMUNITY (DAY 3).pdf"},
+  {tahun:2025, bulan:9, tajuk:"KURSUS BASIC BUILDING (HOME) AUTOMATION USING ARDUINO PLATFORM", tarikh:"25/09/2025", peringkat:"Komuniti", laporan:"2025/SEPTEMBER/5. KURSUS BASIC BUILDING (HOME) AUTOMATION USING ARDUINO PLATFORM/KURSUS BASIC BUILDING (HOME) AUTOMATION USING ARDUINO PLATFORM.pdf"},
+  {tahun:2025, bulan:9, tajuk:"KHIDMAT KOMUNITI DI SK TAMBAK PAYA, AYER MOLEK MELAKA", tarikh:"27/09/2025", peringkat:"Komuniti", laporan:"2025/SEPTEMBER/6. KHIDMAT KOMUNITI DI SEKOLAH KEBANGSAAN TAMBAK PAYA, AYER MOLEK MELAKA/KHIDMAT KOMUNITI DI SEKOLAH KEBANGSAAN TAMBAK PAYA, AYER MOLEK MELAKA.pdf"},
+  {tahun:2025, bulan:9, tajuk:"PMK DIGITAL DAY 2025 – STAY SAFE, STAY CONNECTED", tarikh:"30/09/2025", peringkat:"Politeknik", laporan:"2025/SEPTEMBER/7. PMK DIGITAL DAY 2025  STAY SAFE, STAY CONNECTED/PMK DIGITAL DAY 2025  STAY SAFE, STAY CONNECTED.pdf"},
+  {tahun:2025, bulan:9, tajuk:"ZOOMANJI TREASURE HUNT 2025", tarikh:"20/09/2025", peringkat:"Komuniti", laporan:"2025/SEPTEMBER/8. ZOOMANJI TREASURE HUNT 2025/ZOOMANJI TREASURE HUNT 2025.pdf"},
+  // OKTOBER
+  {tahun:2025, bulan:10, tajuk:"BENGKEL KERJAYA PMK BERSAMA PERKESO", tarikh:"14/10/2025", peringkat:"Politeknik", laporan:"2025/OKTOBER/1. BENGKEL KERJAYA PMK BERSAMA PERKESO/BENGKEL KERJAYA PMK BERSAMA PERKESO.pdf"},
+  {tahun:2025, bulan:10, tajuk:"INDUSTRIAL SIMULATION: MOCK INTERVIEW SERIES (1)", tarikh:"14/10/2025", peringkat:"Politeknik", laporan:"2025/OKTOBER/2. INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (1)/INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (1).pdf"},
+  {tahun:2025, bulan:10, tajuk:"PELAJAR PMK MENGHAYATI SEMANGAT PERWIRA DAN MENEROKAI ALAM CAKERAWALA", tarikh:"15/10/2025", peringkat:"Politeknik", laporan:"2025/OKTOBER/3. PELAJAR PMK MENGHAYATI SEMANGAT PERWIRA DAN MENEROKAI ALAM CAKERAWALA/PELAJAR PMK MENGHAYATI SEMANGAT PERWIRA DAN MENEROKAI ALAM CAKERAWALA.pdf"},
+  {tahun:2025, bulan:10, tajuk:"INDUSTRIAL SIMULATION: MOCK INTERVIEW SERIES (2) – DKM & CTRM", tarikh:"15-16/10/2025", peringkat:"Politeknik", laporan:"2025/OKTOBER/4. INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (2) - DKM & CTRM/INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (2) - DKM & CTRM.pdf"},
+  {tahun:2025, bulan:10, tajuk:"TRIO DINAMIK BENCHMARKING PRS", tarikh:"16/10/2025", peringkat:"JPPKK", laporan:"2025/OKTOBER/5. TRIO DINAMIK BENCHMARKING PRS/TRIO DINAMIK BENCHMARKING PRS.pdf"},
+  {tahun:2025, bulan:10, tajuk:"PROGRAM CSR PANTAI SIRING: LESTARI ALAM, HARMONI BERSAMA", tarikh:"18/10/2025", peringkat:"Komuniti", laporan:"2025/OKTOBER/7. PROGRAM CSR PANTAI SIRING LESTARI ALAM, HARMONI BERSAMA/PROGRAM CSR PANTAI SIRING LESTARI ALAM, HARMONI BERSAMA.pdf"},
+  {tahun:2025, bulan:10, tajuk:"INDUSTRIAL SIMULATION: MOCK INTERVIEW SERIES (3) – DJK & TRIPLE C", tarikh:"24/10/2025", peringkat:"Politeknik", laporan:"2025/OKTOBER/8. INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (3) - DJK & TRIPLE C LIGHTNING ENTERPRISE/INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (3) - DJK.pdf"},
+  {tahun:2025, bulan:10, tajuk:"PROGRAM INNOVATIVE STEM EXPLORATION THROUGH MIRO", tarikh:"24/10/2025", peringkat:"Komuniti", laporan:"2025/OKTOBER/9. PROGRAM INNOVATIVE STEM EXPLORATION THROUGH MIRO/PROGRAM INNOVATIVE STEM EXPLORATION THROUGH MIRO.pdf"},
+  {tahun:2025, bulan:10, tajuk:"INDUSTRIAL SIMULATION: MOCK INTERVIEW SERIES (4) – DKA & ABM", tarikh:"29/10/2025", peringkat:"Politeknik", laporan:"2025/OKTOBER/11. INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (4) - DKA & ABM WILAYAH SELATAN/INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (4) - DKA.pdf"},
+  {tahun:2025, bulan:10, tajuk:"JABATAN KEJURUTERAAN MEKANIKAL – KURSUS ASAS 3D PRINTING", tarikh:"26/10/2025", peringkat:"Politeknik", laporan:"2025/OKTOBER/10. JABATAN KEJURUTERAAN MEKANIKAL ANJURKAN KURSUS ASAS 3D PRINTING/JKM ANJURKAN KURSUS ASAS 3D PRINTING.pdf"},
+  {tahun:2025, bulan:10, tajuk:"INDUSTRIAL SIMULATION: MOCK INTERVIEW SERIES (4) – DKA & ABM WILAYAH SELATAN", tarikh:"29/10/2025", peringkat:"Politeknik", laporan:"2025/OKTOBER/11. INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (4) - DKA & ABM WILAYAH SELATAN/INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (4) - DKA.pdf"},
+  {tahun:2025, bulan:10, tajuk:"PROGRAM MENJULANG TVET, MERINTIS MASA DEPAN – JKE", tarikh:"28/10/2025", peringkat:"Politeknik", laporan:"2025/OKTOBER/12. PROGRAM MENJULANG TVET, MERINTIS MASA DEPAN BUKA CAKRAWALA BAHARU PELAJAR JKE/PROGRAM MENJULANG TVET.pdf"},
+  // NOVEMBER
+  {tahun:2025, bulan:11, tajuk:"PROGRAM PEMBANGUNAN SAHSIAH ISLAMIAH MAHASISWA NEGERI MELAKA", tarikh:"01/11/2025", peringkat:"Negeri", laporan:"2025/NOVEMBER/1. PROGRAM PEMBANGUNAN SAHSIAH ISLAMIAH MAHASISWA NEGERI MELAKA/PROGRAM PEMBANGUNAN SAHSIAH ISLAMIAH MAHASISWA NEGERI MELAKA.pdf"},
+  {tahun:2025, bulan:11, tajuk:"PERTANDINGAN INOVASI PELAJAR JABATAN KEJURUTERAAN MEKANIKAL", tarikh:"04/11/2025", peringkat:"Politeknik", laporan:"2025/NOVEMBER/2. PERTANDINGAN INOVASI PELAJAR JABATAN KEJURUTERAAN MEKANIKAL SESI 1 20252026/PERTANDINGAN INOVASI PELAJAR JKM SESI 1 20252026.pdf"},
+  {tahun:2025, bulan:11, tajuk:"FESTI-25 TONJOL BAKAT TERPENDAM PELAJAR PMK", tarikh:"05/11/2025", peringkat:"Politeknik", laporan:"2025/NOVEMBER/3. FESTI-25 TONJOL BAKAT TERPENDAM PELAJAR POLITEKNIK MELAKA/FESTI-25 TONJOL BAKAT TERPENDAM PELAJAR POLITEKNIK MELAKA.pdf"},
+  {tahun:2025, bulan:11, tajuk:"INDUSTRIAL SIMULATION: MOCK INTERVIEW SERIES (5) – DPI", tarikh:"06/11/2025", peringkat:"Politeknik", laporan:"2025/NOVEMBER/4. INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (5) - DPI/INDUSTRIAL SIMULATION MOCK INTERVIEW SERIES (5) - DPI.pdf"},
+  {tahun:2025, bulan:11, tajuk:"CITRA GEMILANG MTI 2025 RAIKAN KOHORT PERTAMA", tarikh:"03/11/2025", peringkat:"Politeknik", laporan:"2025/NOVEMBER/5. CITRA GEMILANG MTI 2025 RAIKAN KOHORT PERTAMA/CITRA GEMILANG MTI 2025 RAIKAN KOHORT PERTAMA.pdf"},
+  {tahun:2025, bulan:11, tajuk:"PROGRAM INTENSIF MATEMATIK & SAINS (PINTAS)", tarikh:"18/11/2025", peringkat:"Politeknik", laporan:"2025/NOVEMBER/6. PROGRAM INTENSIF MATEMATIK & SAINS (PINTAS)/PROGRAM INTENSIF MATEMATIK & SAINS (PINTAS).pdf"},
+  // DISEMBER
+  {tahun:2025, bulan:12, tajuk:"PERTANDINGAN ROBOTIK DIGITAL – SMK SELANDAR", tarikh:"03/12/2025", peringkat:"Komuniti", laporan:"2025/DISEMBER/1. PERTANDINGAN ROBOTIK DIGITAL - SMK SELANDAR/PERTANDINGAN ROBOTIK DIGITAL - SMK SELANDAR.pdf"},
+  {tahun:2025, bulan:12, tajuk:"BRICS SKILLS DEVELOPMENT AND TECHNOLOGICAL INNOVATION COMPETITION", tarikh:"17/12/2025", peringkat:"Antarabangsa", laporan:"2025/DISEMBER/10. BRICS SKILLS DEVELOPMENT AND TECHNOLOGICAL INNOVATION COMPETITION/BRICS SKILLS DEVELOPMENT AND TECHNOLOGICAL INNOVATION COMPETITION.pdf"},
+  {tahun:2025, bulan:12, tajuk:"PROGRAM KHIDMAT KOMUNITI DAN PERKHEMAHAN PANDU PUTERI KLOVER", tarikh:"22/12/2025", peringkat:"Komuniti", laporan:"2025/DISEMBER/11. PROGRAM KHIDMAT KOMUNITI DAN PERKHEMAHAN PANDU PUTERI KLOVER/PROGRAM KHIDMAT KOMUNITI DAN PERKHEMAHAN PANDU PUTERI KLOVER.pdf"},
+  {tahun:2025, bulan:12, tajuk:"INNOVATHON MUSIM KE-3", tarikh:"03/12/2025", peringkat:"Kebangsaan", laporan:"2025/DISEMBER/2. INNOVATHON MUSIM KE 3/INNOVATHON MUSIM KE 3.pdf"},
+  {tahun:2025, bulan:12, tajuk:"KURSUS MATE LESS THAN 500GT DOMESTIC VOYAGES (OPEN)", tarikh:"06/12/2025", peringkat:"Politeknik", laporan:"2025/DISEMBER/3. HARI PERTAMA KURSUS MATE LESS THAN 500GT DOMESTIC VOYAGES (OPEN)/HARI PERTAMA KURSUS MATE LESS THAN 500GT DOMESTIC VOYAGES (OPEN).pdf"},
+  {tahun:2025, bulan:12, tajuk:"SELAMAT MAJU JAYA KEPADA PUAN NAZLEENA BINTI DAUD", tarikh:"10/12/2025", peringkat:"Kebangsaan", laporan:"2025/DISEMBER/5. SELAMAT MAJU JAYA DIUCAPKAN KEPADA PUAN NAZLEENA BINTI DAUD/SELAMAT MAJU JAYA DIUCAPKAN KEPADA PUAN NAZLEENA BINTI DAUD.pdf"},
+  {tahun:2025, bulan:12, tajuk:"PERASMIAN GALERI COBTECH POLITEKNIK MELAKA (PMK)", tarikh:"12/12/2025", peringkat:"Politeknik", laporan:"2025/DISEMBER/6. PERASMIAN GALERI COBTECH POLITEKNIK MELAKA (PMK)/PERASMIAN GALERI COBTECH POLITEKNIK MELAKA (PMK).pdf"},
+  {tahun:2025, bulan:12, tajuk:"LAWATAN PENANDA ARAS KE MYBIM CENTRE KUALA LUMPUR", tarikh:"12/12/2025", peringkat:"Politeknik", laporan:"2025/DISEMBER/7. LAWATAN PENANDA ARAS OLEH STAF POLITEKNIK MELAKA (PMK) KE MYBIM CENTRE KUALA LUMPUR/LAWATAN PENANDA ARAS PMK KE MYBIM CENTRE KUALA LUMPUR.pdf"},
+  {tahun:2025, bulan:12, tajuk:"KURSUS PENGUKUHAN PASUKAN PMK FIGHTERS LEADERS READY, UNITED, STRONG", tarikh:"16/12/2025", peringkat:"Politeknik", laporan:"2025/DISEMBER/8. KURSUS PENGUKUHAN PASUKAN PMK FIGHTERS LEADERS READY, UNITED, STRONG/KURSUS PENGUKUHAN PASUKAN PMK FIGHTERS LEADERS READY, UNITED, STRONG.pdf"},
+  {tahun:2025, bulan:12, tajuk:"MAJLIS MENANDATANGANI LOI – SUPREME DIDACTIC SDN BHD", tarikh:"16/12/2025", peringkat:"Politeknik", laporan:"2025/DISEMBER/9. MAJLIS MENANDATANGANI SURAT HASRAT (LETTER OF INTENT, LOI) - SUPREME DIDACTIC SDN BHD/MAJLIS MENANDATANGANI LOI - SUPREME DIDACTIC SDN BHD.pdf"},
+
+  // ---- 2026 (dari folder aktiviti) ----
+  // JANUARI
+  {tahun:2026, bulan:1, tajuk:"PROGRAM GELOMBANG KASIH: DARI KITA UNTUK MEREKA", tarikh:"09/01/2026", peringkat:"Komuniti", laporan:"2026/1. JANUARI 2026/1. PROGRAM GELOMBANG KASIH -  DARI KITA UNTUK MEREKA/PROGRAM GELOMBANG KASIH -  DARI KITA UNTUK MEREKA.pdf"},
+  // FEBRUARI
+  {tahun:2026, bulan:2, tajuk:"PROGRAM KESUKARELAWANAN DI PUSAT KONSERVASI DAN PENERANGAN PENYU", tarikh:"12/02/2026", peringkat:"Komuniti", laporan:"2026/2. FEBRUARI 2026/1. PROGRAM KESUKARELAWANAN DI PUSAT KONSERVASI DAN PENERANGAN PENYU/PROGRAM KESUKARELAWANAN DI PUSAT KONSERVASI DAN PENERANGAN PENYU.pdf"},
+  {tahun:2026, bulan:2, tajuk:"PROGRAM LeSTARiTVET: SINERGI KOMUNITI LESTARI", tarikh:"13-15/02/2026", peringkat:"Komuniti", laporan:"2026/2. FEBRUARI 2026/2. PROGRAM LeSTARiTVET SINERGI KOMUNITI LESTARI/PROGRAM LeSTARiTVET SINERGI KOMUNITI LESTARI.pdf"},
+  {tahun:2026, bulan:2, tajuk:"PROJEK RAMADAN KAREEM: FREE MARKET 1447H PMK SUMBANG UNTUK SINAR SYAWAL", tarikh:"27/02/2026", peringkat:"Komuniti", laporan:"2026/2. FEBRUARI 2026/3. PROJEK RAMADAN KAREEM FREE MARKET 1447H PMK SUMBANG UNTUK SINAR SYAWAL/PROJEK RAMADAN KAREEM FREE MARKET 1447H PMK SUMBANG UNTUK SINAR SYAWAL.pdf"},
+  // MAC
+  {tahun:2026, bulan:3, tajuk:"PROGRAM MYSAVEFOOD RAMADAN 2026: FOOD RESCUE", tarikh:"01/03/2026", peringkat:"Komuniti", laporan:"2026/3. MAC 2026/1. PROGRAM MYSAVEFOOD RAMADAN 2026 FOOD RESCUE/PROGRAM MYSAVEFOOD RAMADAN 2026 FOOD RESCUE.pdf"},
+  {tahun:2026, bulan:3, tajuk:"PROGRAM KONGSI REZEKI RAMADAN ANJURAN RESTORAN AKAR", tarikh:"05/03/2026", peringkat:"Komuniti", laporan:"2026/3. MAC 2026/2. PROGRAM KONGSI REZEKI RAMADAN ANJURAN RESTORAN AKAR RAIH PENGHARGAAN PELAJAR/PROGRAM KONGSI REZEKI RAMADAN ANJURAN RESTORAN AKAR RAIH PENGHARGAAN PELAJAR.pdf"},
+  {tahun:2026, bulan:3, tajuk:"JALINAN UKHUWAH RAMADAN: PMK SANTUNI KOMUNITI SRI PANDAN", tarikh:"05-06/03/2026", peringkat:"Komuniti", laporan:"2026/3. MAC 2026/3. JALINAN UKHUWAH RAMADAN_ POLITEKNIK MELAKA SANTUNI KOMUNITI SRI PANDAN/JALINAN UKHUWAH RAMADAN_ POLITEKNIK MELAKA SANTUNI KOMUNITI SRI PANDAN.pdf"},
+  {tahun:2026, bulan:3, tajuk:"PROGRAM MEMASAK BUBUR LAMBUK PMK BERSAMA MUALLAF NEGERI MELAKA", tarikh:"14/03/2026", peringkat:"Negeri", laporan:"2026/3. MAC 2026/4. PROGRAM MEMASAK BUBUR LAMBUK POLITEKNIK MELAKA BERSAMA MUALLAF NEGERI MELAKA/PROGRAM MEMASAK BUBUR LAMBUK POLITEKNIK MELAKA BERSAMA MUALLAF NEGERI MELAKA.pdf"},
+  {tahun:2026, bulan:3, tajuk:"PELAJAR PMK MENERIMA ANUGERAH KEPIMPINAN & KESUKARELAWANAN", tarikh:"16/03/2026", peringkat:"Negeri", laporan:"2026/3. MAC 2026/12. PELAJAR POLITEKNIK MELAKA MENERIMA ANUGERAH KEPIMPINAN & ANUGERAH KESUKARELAWANAN/PELAJAR POLITEKNIK MELAKA MENERIMA ANUGERAH KEPIMPINAN & ANUGERAH KESUKARELAWANAN.pdf"},
+  {tahun:2026, bulan:3, tajuk:"PELAJAR PMK MENERIMA ANUGERAH TOKOH KEUSAHAWANAN & KEUSAHAWANAN", tarikh:"Mac 2026", peringkat:"Negeri", laporan:"2026/3. MAC 2026/11. PELAJAR POLITEKNIK MELAKA MENERIMA ANUGERAH TOKOH KEUSAHAWANAN & ANUGERAH KEUSAHAWANAN/PELAJAR POLITEKNIK MELAKA MENERIMA ANUGERAH TOKOH KEUSAHAWANAN & ANUGERAH KEUSAHAWANAN.pdf"},
+  {tahun:2026, bulan:3, tajuk:"PENCAPAIAN SKT ePEMBELAJARAN PMK BAGI TAHUN 2025 MENINGKAT KE 100%", tarikh:"03/03/2026", peringkat:"JPPKK", laporan:"2026/3. MAC 2026/6. PENCAPAIAN SKT EPEMBELAJARAN POLITEKNIK MELAKA BAGI TAHUN 2025 MENINGKAT KEPADA 100_/PENCAPAIAN SKT EPEMBELAJARAN POLITEKNIK MELAKA BAGI TAHUN 2025 MENINGKAT KEPADA 100_.pdf"},
+  {tahun:2026, bulan:3, tajuk:"20 PELAJAR PMK SERTAI PROGRAM EKSPLORASI INDUSTRI DI SABAK BERNAM", tarikh:"Mac 2026", peringkat:"Politeknik", laporan:"2026/3. MAC 2026/5. 𝟐𝟎 𝐏𝐄𝐋𝐀𝐉𝐀𝐑 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐄𝐋𝐀𝐊𝐀 𝐒𝐄𝐑𝐓𝐀𝐈 𝐏𝐑𝐎𝐆𝐑𝐀𝐌 𝐄𝐊𝐒𝐏𝐋𝐎𝐑𝐀𝐒𝐈 𝐈𝐍𝐃𝐔𝐒𝐓𝐑𝐈 𝐃𝐈 𝐒𝐀𝐁𝐀𝐊 𝐁𝐄𝐑𝐍𝐀𝐌/𝟐𝟎 𝐏𝐄𝐋𝐀𝐉𝐀𝐑 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐄𝐋𝐀𝐊𝐀 𝐒𝐄𝐑𝐓𝐀𝐈 𝐏𝐑𝐎𝐆𝐑𝐀𝐌 𝐄𝐊𝐒𝐏𝐋𝐎𝐑𝐀𝐒𝐈 𝐈𝐍𝐃𝐔𝐒𝐓𝐑𝐈 𝐃𝐈 𝐒𝐀𝐁𝐀𝐊 𝐁𝐄𝐑𝐍𝐀𝐌.pdf"},
+  {tahun:2026, bulan:3, tajuk:"CALON MISI SUKARELAWAN SISWA 2026 (AINAA & LEONEL)", tarikh:"Mac 2026", peringkat:"Kebangsaan", laporan:"2026/3. MAC 2026/10. 𝐓𝐀𝐇𝐍𝐈𝐀𝐇 𝐃𝐀𝐍 𝐒𝐘𝐀𝐁𝐀𝐒 𝐀𝐈𝐍𝐀𝐀 & 𝐋𝐄𝐎𝐍𝐄𝐋 – 𝐏𝐌𝐊 𝐅𝐈𝐆𝐇𝐓𝐄𝐑𝐒_ 𝗖𝗮𝗹𝗼𝗻 𝗠𝗶𝘀𝗶 𝗦𝘂𝗸𝗮𝗿𝗲𝗹𝗮𝘄𝗮𝗻 𝗦𝗶𝘀𝘄𝗮 𝟮𝟬𝟮𝟲/𝐓𝐀𝐇𝐍𝐈𝐀𝐇 𝐃𝐀𝐍 𝐒𝐘𝐀𝐁𝐀𝐒 𝐀𝐈𝐍𝐀𝐀 & 𝐋𝐄𝐎𝐍𝐄𝐋 – 𝐏𝐌𝐊 𝐅𝐈𝐆𝐇𝐓𝐄𝐑𝐒 - 𝗖𝗮𝗹𝗼𝗻 𝗠𝗶𝘀𝗶 𝗦𝘂𝗸𝗮𝗿𝗲𝗹𝗮𝘄𝗮𝗻 𝗦𝗶𝘀𝘄𝗮 𝟮𝟬𝟮𝟲.pdf"},
+  {tahun:2026, bulan:3, tajuk:"SESI PERBINCANGAN KOLABORASI & WBL – JKE PMK & DOMINANT OPTO TECHNOLOGIES", tarikh:"Mac 2026", peringkat:"Politeknik", laporan:""},
+  // APRIL
+  {tahun:2026, bulan:4, tajuk:"PROGRAM MENTAL BLOCK: JOM RESET DIRI", tarikh:"02/04/2026", peringkat:"Komuniti", laporan:"2026/4. APRIL 2026/1. PROGRAM MENTAL BLOCK _ JOM RESET DIRI/PROGRAM MENTAL BLOCK - JOM RESET DIRI.pdf"},
+  {tahun:2026, bulan:4, tajuk:"POLITEKNIK MELAKA MERAIH ANUGERAH INKLUSIF TVET STAR POLYCC 2025", tarikh:"14/04/2026", peringkat:"JPPKK", laporan:"2026/4. APRIL 2026/2. POLITEKNIK MELAKA MERAIH ANUGERAH INKLUSIF TVET STAR POLYCC 2025/POLITEKNIK MELAKA MERAIH ANUGERAH INKLUSIF TVET STAR POLYCC 2025.pdf"},
+  {tahun:2026, bulan:4, tajuk:"PROGRAM UPGRADE YOUR E-MAAN: MENUJU GENERASI BE-TAQWA", tarikh:"13/04/2026", peringkat:"Komuniti", laporan:"2026/4. APRIL 2026/4. PROGRAM 'UPGRADE YOUR E-MAAN' MENUJU GENERASI BE-TAQWA/PROGRAM 'UPGRADE YOUR E-MAAN' MENUJU GENERASI BE-TAQWA.pdf"},
+  {tahun:2026, bulan:4, tajuk:"MESYUARAT JAWATANKUASA PENASIHAT INDUSTRI (JPI) PMK 2026", tarikh:"21/04/2026", peringkat:"Politeknik", laporan:"2026/4. APRIL 2026/5. MESYUARAT JAWATANKUASA PENASIHAT INDUSTRI (JPI) POLITEKNIK MELAKA 2026/MESYUARAT JAWATANKUASA PENASIHAT INDUSTRI (JPI) POLITEKNIK MELAKA 2026.pdf"},
+  {tahun:2026, bulan:4, tajuk:"PMK SERTAI PROGRAM EKSPLORASI KERJAYA 2026 DI SEKOLAH HENRY GURNEY", tarikh:"Apr 2026", peringkat:"Komuniti", laporan:""},
+  {tahun:2026, bulan:4, tajuk:"PROGRAM NEXT-GEN LEADERS: GILAP POTENSI KEPIMPINAN", tarikh:"Apr 2026", peringkat:"Politeknik", laporan:"2026/4. APRIL 2026/3. 𝐏𝐑𝐎𝐆𝐑𝐀𝐌 _𝐍𝐄𝐗𝐓-𝐆𝐄𝐍 𝐋𝐄𝐀𝐃𝐄𝐑𝐒_ 𝐆𝐈𝐋𝐀𝐏 𝐏𝐎𝐓𝐄𝐍𝐒𝐈 𝐊𝐄𝐏𝐈𝐌𝐏𝐈𝐍𝐀𝐍/𝐏𝐑𝐎𝐆𝐑𝐀𝐌 _𝐍𝐄𝐗𝐓-𝐆𝐄𝐍 𝐋𝐄𝐀𝐃𝐄𝐑𝐒_ 𝐆𝐈𝐋𝐀𝐏 𝐏𝐎𝐓𝐄𝐍𝐒𝐈 𝐊𝐄𝐏𝐈𝐌𝐏𝐈𝐍𝐀𝐍.pdf"},
+  // MEI
+  {tahun:2026, bulan:5, tajuk:"PROGRAM MOTIVASI TVET DAN HALATUJU KERJAYA DI PUSPEN TIANG DUA MELAKA", tarikh:"Mei 2026", peringkat:"Negeri", laporan:"2026/5. MEI 2026/1. 𝐏𝐑𝐎𝐆𝐑𝐀𝐌 𝐌𝐎𝐓𝐈𝐕𝐀𝐒𝐈 𝐓𝐕𝐄𝐓 𝐃𝐀𝐍 𝐇𝐀𝐋𝐀𝐓𝐔𝐉𝐔 𝐊𝐄𝐑𝐉𝐀𝐘𝐀 𝐃𝐈 𝐏𝐔𝐒𝐏𝐄𝐍 𝐓𝐈𝐀𝐍𝐆 𝐃𝐔𝐀 𝟐𝟎𝟐𝟔/𝐏𝐑𝐎𝐆𝐑𝐀𝐌 𝐌𝐎𝐓𝐈𝐕𝐀𝐒𝐈 𝐓𝐕𝐄𝐓 𝐃𝐀𝐍 𝐇𝐀𝐋𝐀𝐓𝐔𝐉𝐔 𝐊𝐄𝐑𝐉𝐀𝐘𝐀 𝐃𝐈 𝐏𝐔𝐒𝐏𝐄𝐍 𝐓𝐈𝐀𝐍𝐆 𝐃𝐔𝐀, 𝐌𝐄𝐋𝐀𝐊𝐀 𝐒𝐄𝐌𝐏𝐄𝐍𝐀 𝐖𝐀𝐊𝐈𝐋 𝐑𝐀𝐊𝐘𝐀𝐓 𝐔𝐍𝐓𝐔𝐊 𝐑𝐀𝐊𝐘𝐀𝐓 (𝐖𝐑𝐔𝐑) 𝟐𝟎𝟐𝟔.pdf"},
+  // JUN
+  {tahun:2026, bulan:6, tajuk:"KUNJUNGAN HORMAT PMK KE KONSULAT MALAYSIA PEKANBARU, INDONESIA", tarikh:"9 Jun 2026", peringkat:"Antarabangsa", laporan:"2026/6. JUN 2026/3. KUNJUNGAN HORMAT PMK KE KONSULAT MALAYSIA PEKANBARU.pdf"},
+  {tahun:2026, bulan:6, tajuk:"COMMERCE GO GLOBAL KE PEKANBARU, INDONESIA", tarikh:"9-12 Jun 2026", peringkat:"Antarabangsa", laporan:"2026/6. JUN 2026/4. 𝐂𝐎𝐌𝐌𝐄𝐑𝐂𝐄 𝐆𝐎 𝐆𝐋𝐎𝐁𝐀𝐋 𝐊𝐄 𝐏𝐄𝐊𝐀𝐍𝐁𝐀𝐑𝐔, 𝐈𝐍𝐃𝐎𝐍𝐄𝐒𝐈𝐀.pdf"},
+  {tahun:2026, bulan:6, tajuk:"PMK GLOBAL SINERGI: TVET BANDUNG EXPERIENCE", tarikh:"Jun 2026", peringkat:"Antarabangsa", laporan:"2026/6. JUN 2026/11.𝐏𝐌𝐊 𝐆𝐋𝐎𝐁𝐀𝐋 𝐒𝐈𝐍𝐄𝐑𝐆𝐈_ 𝐓𝐕𝐄𝐓 𝐁𝐀𝐍𝐃𝐔𝐍𝐆 𝐄𝐗𝐏𝐄𝐑𝐈𝐄𝐍𝐂𝐄.pdf"},
+  {tahun:2026, bulan:6, tajuk:"PMK GLOBAL SINERGI: TVET BANDUNG EXPERIENCE – UNJANI INDONESIA", tarikh:"Jun 2026", peringkat:"Antarabangsa", laporan:"2026/6. JUN 2026/12. 𝐏𝐌𝐊 𝐆𝐋𝐎𝐁𝐀𝐋 𝐒𝐈𝐍𝐄𝐑𝐆𝐈_ 𝐓𝐕𝐄𝐓 𝐁𝐀𝐍𝐃𝐔𝐍𝐆 𝐄𝐗𝐏𝐄𝐑𝐈𝐄𝐍𝐂𝐄- 𝐔𝐍𝐈𝐕𝐄𝐑𝐒𝐈𝐓𝐀𝐒 𝐉𝐄𝐍𝐃𝐄𝐑𝐀𝐋 𝐀𝐂𝐇𝐌𝐀𝐃 𝐘𝐀𝐍𝐈 (𝐔𝐍𝐉𝐀𝐍𝐈) 𝐈𝐍𝐃𝐎𝐍𝐄𝐒𝐈𝐀.pdf"},
+  {tahun:2026, bulan:6, tajuk:"POLITEKNIK MALAYSIA JOHAN KATEGORI PLATE KEJOHANAN LAWN BOWLS", tarikh:"Jun 2026", peringkat:"Kebangsaan", laporan:"2026/6. JUN 2026/13. Politeknik Malaysia Johan Kategori Plate Kejohanan Lawn Bowls.pdf"},
+  {tahun:2026, bulan:6, tajuk:"PMK TEMPAT KETIGA PERTANDINGAN VIDEO KREATIF BULAN KESELAMATAN NEGARA 2026", tarikh:"29 Jun 2026", peringkat:"Negeri", laporan:"2026/6. JUN 2026/14. 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐄𝐋𝐀𝐊𝐀 𝐓𝐄𝐌𝐏𝐀𝐓 𝐊𝐄𝐓𝐈𝐆𝐀 𝐏𝐄𝐑𝐓𝐀𝐍𝐃𝐈𝐍𝐆𝐀𝐍 𝐕𝐈𝐃𝐄𝐎 𝐊𝐑𝐄𝐀𝐓𝐈𝐅 𝐁𝐔𝐋𝐀𝐍 𝐊𝐄𝐒𝐄𝐋𝐀𝐌𝐀𝐓𝐀𝐍 𝐍𝐄𝐆𝐀𝐑𝐀 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:6, tajuk:"Ts. Dr. KANNAN RASSIAH MERAIH ANUGERAH BEST PRESENTER DI IDEAS 2026", tarikh:"24-25 Jun 2026", peringkat:"Kebangsaan", laporan:"2026/6. JUN 2026/16. T𝐒. 𝐃𝐑. 𝐊𝐀𝐍𝐍𝐀𝐍 𝐑𝐀𝐒𝐒𝐈𝐀𝐇 𝐌𝐄𝐑𝐀𝐈𝐇 𝐀𝐍𝐔𝐆𝐄𝐑𝐀𝐇 𝐁𝐄𝐒𝐓 𝐏𝐑𝐄𝐒𝐄𝐍𝐓𝐄𝐑 𝐃𝐈 𝐈𝐃𝐄𝐀𝐒 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:6, tajuk:"KURSUS SINERGI PMK FIGHTERS TAHUN 2026", tarikh:"8 Jun 2026", peringkat:"Politeknik", laporan:"2026/6. JUN 2026/2. 𝐊𝐔𝐑𝐒𝐔𝐒 𝐒𝐈𝐍𝐄𝐑𝐆𝐈 𝐏𝐌𝐊 𝐅𝐈𝐆𝐇𝐓𝐄𝐑𝐒 𝐓𝐀𝐇𝐔𝐍 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:6, tajuk:"PELANTIKAN RASMI SEBAGAI KAPTEN BERSEKUTU PERTAHANAN AWAM", tarikh:"Jun 2026", peringkat:"Kebangsaan", laporan:"2026/6. JUN 2026/5. Pelantikan Rasmi Sebagai Kapten Bersekutu Pertahanan Awam.pdf"},
+  {tahun:2026, bulan:6, tajuk:"PELANTIKAN SEBAGAI PESURUHJAYA PANDU PUTERI GUILD KEBANGSAAN", tarikh:"22-24 Mei 2026", peringkat:"Kebangsaan", laporan:"2026/6. JUN 2026/6. Pelantikan Rasmi Sebagai Pesuruhjaya Pandu Puteri Guild Kebangsaan.pdf"},
+  {tahun:2026, bulan:6, tajuk:"MALPTAC 2026", tarikh:"1-15 Jun 2026", peringkat:"Kebangsaan", laporan:"2026/6. JUN 2026/7. 𝐌𝐀𝐋𝐏𝐓𝐀𝐂 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:6, tajuk:"PELANTIKAN PENGADIL KEJOHANAN HOKI BAWAH 16 TAHUN KEBANGSAAN 2026", tarikh:"14-23 Mei 2026", peringkat:"Kebangsaan", laporan:"2026/6. JUN 2026/8. Pelantikan  Pengadil Kejohanan Hoki Bawah 16 Tahun Kebangsaan  Tahun 2026_.pdf"},
+  {tahun:2026, bulan:6, tajuk:"PELANTIKAN SEBAGAI WAKIL RASMI MSOSH", tarikh:"9 Jun 2026", peringkat:"Kebangsaan", laporan:"2026/6. JUN 2026/9. Pelantikan sebagai Wakil Rasmi MSOSH.pdf"},
+  {tahun:2026, bulan:6, tajuk:"PELEPASAN PASUKAN FIRA PMK KE KEJOHANAN 19TH MALAYSIA FIRA CUP 2026", tarikh:"Jun 2026", peringkat:"Kebangsaan", laporan:"2026/6. JUN 2026/10. 𝐏𝐄𝐍𝐘𝐄𝐑𝐀𝐇𝐀𝐍 𝐁𝐄𝐍𝐃𝐄𝐑𝐀 𝐊𝐎𝐍𝐓𝐈𝐍𝐉𝐄𝐍  𝐏𝐄𝐋𝐄𝐏𝐀𝐒𝐀𝐍 PASUKAN FIRA PMK KE KEJOHANAN 19th Malaysia FIRA Cup 2026_.pdf"},
+  {tahun:2026, bulan:6, tajuk:"SESI LAPOR DIRI KENAIKAN PANGKAT KE GRED DH13", tarikh:"Jun 2026", peringkat:"Politeknik", laporan:"2026/6. JUN 2026/1. 𝐒𝐄𝐒𝐈 𝐋𝐀𝐏𝐎𝐑 𝐃𝐈𝐑𝐈 𝐊𝐄𝐍𝐀𝐈𝐊𝐀𝐍 𝐏𝐀𝐍𝐆𝐊𝐀𝐓 (𝐏𝐄𝐌𝐀𝐍𝐆𝐊𝐔𝐀𝐍) 𝐊𝐄 𝐆𝐑𝐄𝐃 𝐃𝐇𝟏𝟑 𝐃𝐀𝐍 𝐏𝐄𝐑𝐓𝐔𝐊𝐀𝐑𝐀𝐍 𝐌𝐀𝐒𝐔𝐊 𝐏𝐄𝐆𝐀𝐖𝐀𝐈.pdf"},
+  // JULAI
+  {tahun:2026, bulan:7, tajuk:"PROGRAM WALK & BOND PRS PMK x PRS PSM ZA", tarikh:"31 Julai 2026", peringkat:"Politeknik", laporan:"2026/7. JULAI 2026/1. 𝐏𝐑𝐎𝐆𝐑𝐀𝐌 𝐖𝐀𝐋𝐊 & 𝐁𝐎𝐍𝐃 𝐏𝐑𝐒𝐏𝐌𝐊 𝐱 𝐏𝐑𝐒𝐏𝐒𝐌𝐙𝐀.pdf"},
+  {tahun:2026, bulan:7, tajuk:"DUA PEMAIN HOKI PMK TERPILIH WAKILI KONTINGEN POLITEKNIK MALAYSIA KE SUKAPT 2026", tarikh:"29 Julai 2026", peringkat:"Kebangsaan", laporan:"2026/7. JULAI 2026/2. 𝐃𝐔𝐀 𝐏𝐄𝐌𝐀𝐈𝐍 𝐇𝐎𝐊𝐈 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐄𝐋𝐀𝐊𝐀 𝐓𝐄𝐑𝐏𝐈𝐋𝐈𝐇 𝐌𝐄𝐖𝐀𝐊𝐈𝐋𝐈 𝐊𝐎𝐍𝐓𝐈𝐍𝐉𝐄𝐍 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐀𝐋𝐀𝐘𝐒𝐈𝐀 𝐊𝐄 𝐒𝐔𝐊𝐈𝐏𝐓 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:7, tajuk:"PERTANDINGAN INOVASI TVET KEBANGSAAN (PERISA'26)", tarikh:"Julai 2026", peringkat:"Kebangsaan", laporan:"2026/7. JULAI 2026/3. Pertandingan Inovasi TVET Kebangsaan (PERISA_26) .pdf"},
+  {tahun:2026, bulan:7, tajuk:"PELANTIKAN AHLI LEMBAGA PELAWAT RUMAH KASIH TUN ABDUL AZIZ", tarikh:"28 Julai 2026", peringkat:"Negeri", laporan:"2026/7. JULAI 2026/4. Pelantikan Ahli Lembaga Pelawat Rumah Kasih Tun Abdul Aziz.pdf"},
+  {tahun:2026, bulan:7, tajuk:"PROGRAM YOUNG LEADERS PERINGKAT NEGERI MELAKA 2026", tarikh:"Julai 2026", peringkat:"Negeri", laporan:"2026/7. JULAI 2026/5. 𝐏𝐑𝐎𝐆𝐑𝐀𝐌 𝐘𝐎𝐔𝐍𝐆 𝐋𝐄𝐀𝐃𝐄𝐑𝐒 𝐏𝐄𝐑𝐈𝐍𝐆𝐊𝐀𝐓 𝐍𝐄𝐆𝐄𝐑𝐈 𝐌𝐄𝐋𝐀𝐊𝐀 𝟐𝟎𝟐𝟔 𝐏𝐑𝐎𝐅𝐄𝐒𝐒𝐈𝐎𝐍𝐀𝐋 𝐋𝐄𝐀𝐑𝐍𝐈𝐍𝐆 𝐎𝐔𝐓𝐃𝐎𝐎𝐑 𝐅𝐀𝐂𝐈𝐋𝐈𝐓𝐀𝐓𝐎𝐑.pdf"},
+  {tahun:2026, bulan:7, tajuk:"POLYTECHNIC SPORTS CHALLENGE (PSC) – HOCKEY 2026", tarikh:"22-24 Julai 2026", peringkat:"Kebangsaan", laporan:"2026/7. JULAI 2026/6. Polytechnic Sports Challenge (PSC) - Hockey 2026.pdf"},
+  {tahun:2026, bulan:7, tajuk:"INTER-VARSITY VOLLEYBALL CUP 2026", tarikh:"18-19 Julai 2026", peringkat:"Kebangsaan", laporan:"2026/7. JULAI 2026/7. 𝐈𝐍𝐓𝐄𝐑-𝐕𝐀𝐑𝐒𝐈𝐓𝐘 𝐕𝐎𝐋𝐋𝐄𝐘𝐁𝐀𝐋𝐋 𝐂𝐔𝐏 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:7, tajuk:"KONVENSYEN HORIZON BAHARU KUMPULAN INOVATIF DAN KREATIF (HBKIK) 2026", tarikh:"13-15 Julai 2026", peringkat:"Kebangsaan", laporan:"2026/7. JULAI 2026/8. Konvensyen Horizon Baharu Kumpulan Inovatif dan Kreatif (HBKIK) 2026 .pdf"},
+  {tahun:2026, bulan:7, tajuk:"SYNERGISING LITERACIES 2026 CAMP 21", tarikh:"13-16 Julai 2026", peringkat:"Kebangsaan", laporan:"2026/7. JULAI 2026/9.  𝐒𝐘𝐍𝐄𝐑𝐆𝐈𝐒𝐈𝐍𝐆 𝐋𝐈𝐓𝐄𝐑𝐀𝐂𝐈𝐄𝐒 𝟐𝟎𝟐𝟔 𝐂𝐀𝐌𝐏 𝟐𝟏.pdf"},
+  // OGOS
+  {tahun:2026, bulan:8, tajuk:"SAMBUTAN HARI KEBANGSAAN PERINGKAT NEGERI MELAKA 2026", tarikh:"31 Ogos 2026", peringkat:"Negeri", laporan:"2026/8. Ogos 2026/1. Sambutan Hari Kebangsaan Peringkat Negeri Melaka Tahun 2026.pdf"},
+  {tahun:2026, bulan:8, tajuk:"LAWN BOWLS MSPM – 5 KEMENANGAN PADA HARI PERTAMA SUKAPT 2026", tarikh:"Ogos 2026", peringkat:"Kebangsaan", laporan:"2026/8. Ogos 2026/2. 𝐋𝐀𝐖𝐍 𝐁𝐎𝐖𝐋𝐒 𝐌𝐒𝐏𝐌 𝐂𝐈𝐏𝐓𝐀 𝟓 𝐊𝐄𝐌𝐄𝐍𝐀𝐍𝐆𝐀𝐍 𝐏𝐀𝐃𝐀 𝐇𝐀𝐑𝐈 𝐏𝐄𝐑𝐓𝐀𝐌𝐀 𝐒𝐔𝐊𝐈𝐏𝐓 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:8, tajuk:"PENCAPAIAN PINGAT EMAS DI INTERNATIONAL RESEARCH AND INNOVATION CONFERENCE (i-RIC) 2026", tarikh:"9-15 Ogos 2026", peringkat:"Kebangsaan", laporan:"2026/8. Ogos 2026/3. 𝐏𝐄𝐍𝐂𝐀𝐏𝐀𝐈𝐀𝐍 𝐏𝐈𝐍𝐆𝐀𝐓 𝐄𝐌𝐀𝐒 𝐃𝐈 𝐈𝐍𝐓𝐄𝐑𝐍𝐀𝐓𝐈𝐎𝐍𝐀𝐋 𝐑𝐄𝐒𝐄𝐀𝐑𝐂𝐇 𝐀𝐍𝐃 𝐈𝐍𝐍𝐎𝐕𝐀𝐓𝐈𝐎𝐍 𝐂𝐎𝐍𝐅𝐄𝐑𝐄𝐍𝐂𝐄 (𝐢-𝐑𝐈𝐂) 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:8, tajuk:"WAKIL PMK BAWA CABARAN MSPM KE SUKAPT 2026", tarikh:"28 Ogos - 6 Sep 2026", peringkat:"Kebangsaan", laporan:"2026/8. Ogos 2026/4. 𝐖𝐀𝐊𝐈𝐋 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐄𝐋𝐀𝐊𝐀 𝐁𝐀𝐖𝐀 𝐂𝐀𝐁𝐀𝐑𝐀𝐍 𝐌𝐒𝐏𝐌 𝐊𝐄 𝐒𝐔𝐊𝐈𝐏𝐓 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:8, tajuk:"MAJLIS PERHIMPUNAN & PERARAKAN MAULIDUR RASUL PERINGKAT NEGERI MELAKA 1448H", tarikh:"25 Ogos 2026", peringkat:"Negeri", laporan:"2026/8. Ogos 2026/5. 𝐌𝐀𝐉𝐋𝐈𝐒 𝐏𝐄𝐑𝐇𝐈𝐌𝐏𝐔𝐍𝐀𝐍 𝐃𝐀𝐍 𝐏𝐄𝐑𝐀𝐑𝐀𝐊𝐀𝐍 𝐌𝐀𝐔𝐋𝐈𝐃𝐔𝐑 𝐑𝐀𝐒𝐔𝐋 𝐏𝐄𝐑𝐈𝐍𝐆𝐊𝐀𝐓 𝐍𝐄𝐆𝐄𝐑𝐈 𝐌𝐄𝐋𝐀𝐊𝐀 𝟏𝟒𝟒𝟖𝐇 𝟐𝟎𝟐𝟔𝐌.pdf"},
+  {tahun:2026, bulan:8, tajuk:"KOLABORASI PROFESIONAL: PENSYARAH PMK SEBAGAI JURI INOVASI FUSITECH 2026", tarikh:"20 Ogos 2026", peringkat:"Kebangsaan", laporan:"2026/8. Ogos 2026/6. 𝐊𝐎𝐋𝐀𝐁𝐎𝐑𝐀𝐒𝐈 𝐏𝐑𝐎𝐅𝐄𝐒𝐈𝐎𝐍𝐀𝐋_ 𝐏𝐄𝐍𝐒𝐘𝐀𝐑𝐀𝐇 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐄𝐋𝐀𝐊𝐀 𝐒𝐄𝐁𝐀𝐆𝐀𝐈 𝐉𝐔𝐑𝐈 𝐈𝐍𝐎𝐕𝐀𝐒𝐈 𝐏𝐄𝐋𝐀𝐉𝐀𝐑 𝐅𝐔𝐒𝐈𝐓𝐄𝐂𝐇 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:8, tajuk:"ANUGERAH PRESTASI CEMERLANG KEBOLEHPASARAN GRADUAN 2021-2025", tarikh:"26-27 Aug 2026", peringkat:"Kebangsaan", laporan:"2026/8. Ogos 2026/8. 𝐀𝐍𝐔𝐆𝐄𝐑𝐀𝐇 𝐏𝐑𝐄𝐒𝐓𝐀𝐒𝐈 𝐂𝐄𝐌𝐄𝐑𝐋𝐀𝐍𝐆 𝐊𝐄𝐁𝐎𝐋𝐄𝐇𝐏𝐀𝐒𝐀𝐑𝐀𝐍 𝐆𝐑𝐀𝐃𝐔𝐀𝐍 𝟐𝟎𝟐𝟏-𝟐𝟎𝟐𝟓 .pdf"},
+  {tahun:2026, bulan:8, tajuk:"PMK PERKUKUH KERJASAMA STRATEGIK TVET – PETERAIAN LOI DAN NOC BERSAMA RAKAN INDUSTRI", tarikh:"Ogos 2026", peringkat:"Politeknik", laporan:"2026/8. Ogos 2026/11. 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐄𝐋𝐀𝐊𝐀 𝐏𝐄𝐑𝐊𝐔𝐊𝐔𝐇 𝐊𝐄𝐑𝐉𝐀𝐒𝐀𝐌𝐀 𝐒𝐓𝐑𝐀𝐓𝐄𝐆𝐈𝐊 𝐓𝐕𝐄𝐓 𝐌𝐄𝐋𝐀𝐋𝐔𝐈 𝐏𝐄𝐌𝐄𝐓𝐄𝐑𝐀𝐈𝐀𝐍 𝐋𝐎𝐈 𝐃𝐀𝐍 𝐍𝐎𝐂 𝐁𝐄𝐑𝐒𝐀𝐌𝐀 𝐑𝐀𝐊𝐀𝐍 𝐈𝐍𝐃𝐔𝐒𝐓𝐑𝐈.pdf"},
+  {tahun:2026, bulan:8, tajuk:"JKE GLOBAL CARE 2026 – SERVING COMMUNITY, INSPIRING HUMANITY (BENGKALIS, INDONESIA)", tarikh:"11-13 Ogos 2026", peringkat:"Antarabangsa", laporan:"2026/8. Ogos 2026/12. 𝐉𝐊𝐄 𝐆𝐋𝐎𝐁𝐀𝐋 𝐂𝐀𝐑𝐄 𝟐𝟎𝟐𝟔_ 𝐒𝐄𝐑𝐕𝐈𝐍𝐆 𝐂𝐎𝐌𝐌𝐔𝐍𝐈𝐓𝐘, 𝐈𝐍𝐒𝐏𝐈𝐑𝐈𝐍𝐆 𝐇𝐔𝐌𝐀𝐍𝐈𝐓𝐘 𝐁𝐄𝐑𝐒𝐀𝐌𝐀 𝐃𝐄𝐋𝐄𝐆𝐀𝐒𝐈 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐍𝐄𝐆𝐄𝐑𝐈 𝐁𝐄𝐍𝐆𝐊𝐀𝐋𝐈𝐒, 𝐈𝐍𝐃𝐎𝐍𝐄𝐒𝐈𝐀.pdf"},
+  {tahun:2026, bulan:8, tajuk:"WAKIL POLITEKNIK MALAYSIA KE LBSIPT 2026", tarikh:"28 Ogos - 6 Sep 2026", peringkat:"Kebangsaan", laporan:"2026/8. Ogos 2026/13. 𝐖𝐀𝐊𝐈𝐋 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐀𝐋𝐀𝐘𝐒𝐈𝐀 𝐊𝐄 𝐋𝐁𝐒𝐈𝐏𝐓 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:8, tajuk:"i-GB RANGKUL SILVER MEDAL DI iCompEx 2026", tarikh:"Ogos 2026", peringkat:"Kebangsaan", laporan:"2026/8. Ogos 2026/10.  𝐢-𝐆𝐁, 𝐑𝐀𝐍𝐆𝐊𝐔𝐋 𝐒𝐈𝐋𝐕𝐄𝐑 𝐌𝐄𝐃𝐀𝐋 𝐃𝐈 𝐢𝐂𝐨𝐦𝐩𝐄𝐱 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:8, tajuk:"LEADDAIE@PMK: 20 PELAJAR PMK MEMIMPIN DARI KAMPUS KE KOMUNITI", tarikh:"15 Ogos 2026", peringkat:"Negeri", laporan:"2026/8. Ogos 2026/9. 𝐋𝐄𝐀𝐃𝐃𝐀𝐈𝐄@𝐏𝐌𝐊_ 𝟐𝟎 𝐏𝐄𝐋𝐀𝐉𝐀𝐑 𝐏𝐌𝐊 𝐌𝐄𝐌𝐈𝐌𝐏𝐈𝐍 𝐃𝐀𝐑𝐈 𝐊𝐀𝐌𝐏𝐔𝐒 𝐊𝐄 𝐊𝐎𝐌𝐔𝐍𝐈𝐓𝐈.pdf"},
+  // SEPTEMBER
+  {tahun:2026, bulan:9, tajuk:"MISI SUKARELAWAN KE SABAH, NEGERI DI BAWAH BAYU", tarikh:"1-18 Sep 2026", peringkat:"Kebangsaan", laporan:"2026/9. September 2026/1. Misi Sukarelawan ke Sabah, Negeri di Bawah Bayu.pdf"},
+  {tahun:2026, bulan:9, tajuk:"PELANCARAN INISIATIF FOOD BANK DAPUR SISWA MADANI PMK", tarikh:"15 Sep 2026", peringkat:"Kebangsaan", laporan:"2026/9. September 2026/2. 𝐏𝐄𝐋𝐀𝐍𝐂𝐀𝐑𝐀𝐍 𝐈𝐍𝐈𝐒𝐈𝐀𝐓𝐈𝐅 𝐅𝐎𝐎𝐃 𝐁𝐀𝐍𝐊 𝐃𝐀𝐏𝐔𝐑 𝐒𝐈𝐒𝐖𝐀 𝐌𝐀𝐃𝐀𝐍𝐈 𝐏𝐎𝐋𝐈𝐓𝐄𝐊𝐍𝐈𝐊 𝐌𝐄𝐋𝐀𝐊𝐀.pdf"},
+  {tahun:2026, bulan:9, tajuk:"MAJLIS PERASMIAN PTE CARNIVAL @ PMK 2026", tarikh:"5-6 Sep 2026", peringkat:"Negeri", laporan:"2026/9. September 2026/3. 𝐌𝐀𝐉𝐋𝐈𝐒 𝐏𝐄𝐑𝐀𝐒𝐌𝐈𝐀𝐍 𝐏𝐓𝐄 𝐂𝐀𝐑𝐍𝐈𝐕𝐀𝐋 @ 𝐏𝐌𝐊 𝟐𝟎𝟐𝟔 .pdf"},
+  {tahun:2026, bulan:9, tajuk:"HUMAN RESOURCE CHAMPIONS SEKTOR AWAM", tarikh:"13 Sep 2026", peringkat:"Negeri", laporan:"2026/9. September 2026/4. 𝗛𝗨𝗠𝗔𝗡 𝗥𝗘𝗦𝗢𝗨𝗥𝗖𝗘 𝗖𝗛𝗔𝗠𝗣𝗜𝗢𝗡𝗦 𝗦𝗘𝗞𝗧𝗢𝗥 𝗔𝗪𝗔𝗠.pdf"},
+  {tahun:2026, bulan:9, tajuk:"KARNIVAL SUKAN ANTARA JABATAN PMK", tarikh:"11 Sep 2026", peringkat:"Negeri", laporan:"2026/9. September 2026/5. 𝐊𝐀𝐑𝐍𝐈𝐕𝐀𝐋 𝐒𝐔𝐊𝐀𝐍 𝐀𝐍𝐓𝐀𝐑𝐀 𝐉𝐀𝐁𝐀𝐓𝐀𝐍 𝐏𝐌𝐊 .pdf"},
+  {tahun:2026, bulan:9, tajuk:"INNOPRENUER 4.0", tarikh:"30 Sep 2026", peringkat:"Politeknik", laporan:"2026/9. September 2026/6. 𝐈𝐍𝐍𝐎𝐏𝐑𝐄𝐍𝐄𝐔𝐑 𝟒.𝟎 .pdf"},
+  {tahun:2026, bulan:9, tajuk:"PERTANDINGAN DEBAT DAN PIDATO PIALA KETUA PENGARAH PENDIDIKAN POLYCC 2026", tarikh:"25 Sep 2026", peringkat:"Kebangsaan", laporan:"2026/9. September 2026/7. 𝐏𝐄𝐑𝐓𝐀𝐍𝐃𝐈𝐍𝐆𝐀𝐍 𝐃𝐄𝐁𝐀𝐓 𝐃𝐀𝐍 𝐏𝐈𝐃𝐀𝐓𝐎 𝐏𝐈𝐀𝐋𝐀 𝐊𝐄𝐓𝐔𝐀 𝐏𝐄𝐍𝐆𝐀𝐑𝐀𝐇 𝐏𝐄𝐍𝐃𝐈𝐃𝐈𝐊𝐀𝐍 𝐏𝐎𝐋𝐘𝐂𝐂 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:9, tajuk:"MAJLIS PEMAKAIAN PANGKAT DAN TAMAT LATIHAN ASKAR WATANIAH", tarikh:"18-21 Sep 2026", peringkat:"Negeri", laporan:"2026/9. September 2026/8. Majlis Pemakaian Pangkat dan Tamat Latihan.pdf"},
+  {tahun:2026, bulan:9, tajuk:"TRED PLUMBING, BUILDING & SANITARY FITTING (PNS), ROOF TILER, STEEL FIXER", tarikh:"15-18 Sep 2026", peringkat:"Negeri", laporan:"2026/9. September 2026/9. Tred Plumbing, Building and Sanitary Fitting (PNS), Roof Tiler (RTL) Tahap 2 dan Steel Fixer (STF).pdf"},
+  {tahun:2026, bulan:9, tajuk:"DRONMONITIX SOLUTION – PINGAT PERAK & JUARA POLYCC'26", tarikh:"26 Sep 2026", peringkat:"Kebangsaan", laporan:"2026/9. September 2026/10. 𝐃𝐑𝐎𝐍𝐌𝐎𝐍𝐈𝐓𝐈𝐗 𝐒𝐎𝐋𝐔𝐓𝐈𝐎𝐍 𝐑𝐀𝐈𝐇 𝐏𝐈𝐍𝐆𝐀𝐓 𝐏𝐄𝐑𝐀𝐊 𝐃𝐀𝐍 𝐉𝐔𝐀𝐑𝐀 𝐊𝐀𝐓𝐄𝐆𝐎𝐑𝐈 𝐏𝐎𝐋𝐘𝐂𝐂𝐎𝐌'𝟐𝟔.pdf"},
+  {tahun:2026, bulan:9, tajuk:"KEJOHANAN SUKAN TEMPUR KEBANGSAAN", tarikh:"23 Sep 2026", peringkat:"Kebangsaan", laporan:"2026/9. September 2026/11. 𝐊𝐄𝐉𝐎𝐇𝐀𝐍𝐀𝐍 𝐒𝐔𝐊𝐀𝐍 𝐓𝐄𝐌𝐏𝐔𝐑 𝐊𝐄𝐁𝐀𝐍𝐆𝐒𝐀𝐀𝐍.pdf"},
+  {tahun:2026, bulan:9, tajuk:"SUKAN RAKYAT ALOR GAJAH", tarikh:"18-21 Sep 2026", peringkat:"Kebangsaan", laporan:"2026/9. September 2026/12. 𝐒𝐔𝐊𝐀𝐍 𝐑𝐀𝐊𝐘𝐀𝐓 𝐀𝐋𝐎𝐑 𝐆𝐀𝐉𝐀𝐇.pdf"},
+  {tahun:2026, bulan:9, tajuk:"MAJLIS KONVOKESYEN POLITEKNIK MELAKA KE-23 TAHUN 2026", tarikh:"30 Sep 2026", peringkat:"Politeknik", laporan:"2026/9. September 2026/13. Majlis Konvokesyen Politeknik Melaka Ke-23 Tahun 2026.pdf"},
+  // OKTOBER
+  {tahun:2026, bulan:10, tajuk:"INISIATIF SEKOLAH ANGKAT MADANI", tarikh:"26 Okt 2026", peringkat:"Kebangsaan", laporan:"2026/10. Oktober 2026/1.  𝐈𝐍𝐈𝐒𝐈𝐀𝐓𝐈𝐅 𝐒𝐄𝐊𝐎𝐋𝐀𝐇 𝐀𝐍𝐆𝐊𝐀𝐓 𝐌𝐀𝐃𝐀𝐍𝐈.pdf"},
+  {tahun:2026, bulan:10, tajuk:"KUNJUNGAN HORMAT PMK KE PEJABAT MUFTI NEGERI MELAKA", tarikh:"22 Okt 2026", peringkat:"Negeri", laporan:"2026/10. Oktober 2026/2.𝐊𝐔𝐍𝐉𝐔𝐍𝐆𝐀𝐍 𝐇𝐎𝐑𝐌𝐀𝐓 𝐏𝐌𝐊 𝐊𝐄 𝐏𝐄𝐉𝐀𝐁𝐀𝐓 𝐌𝐔𝐅𝐓𝐈 𝐍𝐄𝐆𝐄𝐑𝐈 𝐌𝐄𝐋𝐀𝐊𝐀.pdf"},
+  {tahun:2026, bulan:10, tajuk:"JARINGAN AKADEMIK ANTARABANGSA BERSAMA UNIVERSITI TEKNOLOGI BRUNEI", tarikh:"21-23 Okt 2026", peringkat:"Antarabangsa", laporan:"2026/10. Oktober 2026/3. 𝐉𝐀𝐑𝐈𝐍𝐆𝐀𝐍 𝐀𝐊𝐀𝐃𝐄𝐌𝐈𝐊 𝐀𝐍𝐓𝐀𝐑𝐀𝐁𝐀𝐍𝐆𝐒𝐀 𝐁𝐄𝐑𝐒𝐀𝐌𝐀 𝐔𝐍𝐈𝐕𝐄𝐑𝐒𝐈𝐓𝐈 𝐓𝐄𝐊𝐍𝐎𝐋𝐎𝐆𝐈 𝐁𝐑𝐔𝐍𝐄𝐈.pdf"},
+  {tahun:2026, bulan:10, tajuk:"ANUGERAH REMAJA PERDANA RAKAN MUDA TAHAP PERAK PERINGKAT NEGERI MELAKA 2026", tarikh:"21 Okt 2026", peringkat:"Negeri", laporan:"2026/10. Oktober 2026/4.𝐀𝐍𝐔𝐆𝐄𝐑𝐀𝐇 𝐑𝐄𝐌𝐀𝐉𝐀 𝐏𝐄𝐑𝐃𝐀𝐍𝐀 𝐑𝐀𝐊𝐀𝐍 𝐌𝐔𝐃𝐀 𝐓𝐀𝐇𝐀𝐏 𝐏𝐄𝐑𝐀𝐊 𝐏𝐄𝐑𝐈𝐍𝐆𝐊𝐀𝐓 𝐍𝐄𝐆𝐄𝐑𝐈 𝐌𝐄𝐋𝐀𝐊𝐀 𝟐𝟎𝟐𝟔.pdf"},
+  {tahun:2026, bulan:10, tajuk:"PROGRAM CARING HEARTS, MAKE FUTURE BRIGHT", tarikh:"10 Okt 2026", peringkat:"Negeri", laporan:"2026/10. Oktober 2026/5. Program Caring Hearts, Make Future Bright.pdf"},
+  {tahun:2026, bulan:10, tajuk:"PERTANDINGAN BAHASA PUBLIC BANK – DEWAN BAHASA DAN PUSTAKA 2026", tarikh:"8 Okt 2026", peringkat:"Kebangsaan", laporan:"2026/10. Oktober 2026/6. Pertandingan Bahasa Public Bank – Dewan Bahasa dan Pustaka.pdf"},
+];
+
+// ============================================================
+// HELPERS
+// ============================================================
+const MONTHS = ["","Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogos","Sep","Okt","Nov","Dis"];
+const MONTHS_FULL = ["","Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+
+function normalizeLevel(p) {
+  if (!p) return "Politeknik";
+  const u = p.toUpperCase().trim();
+  if (u.includes("ANTARABANGSA") || u.includes("INTERNATIONAL")) return "Antarabangsa";
+  if (u.includes("KEBANGSAAN") || u.includes("NATIONAL")) return "Kebangsaan";
+  if (u.includes("KOMUNITI") || u.includes("COMMUNITY")) return "Komuniti";
+  if (u.includes("NEGERI") || u.includes("STATE") || u === "MELAKA") return "Negeri";
+  if (u.includes("INSTITUSI") || u.includes("INSTITUTION")) return "Institusi";
+  if (u.includes("JPPKK") || u.includes("JPKK") || u.includes("POLYCC")) return "JPPKK";
+  return "Politeknik";
+}
+
+// DATA akan diisi dari Sheets (atau fallback ke RAW_DATA)
+let DATA = RAW_DATA.map(d => ({...d, levelNorm: normalizeLevel(d.peringkat)}));
+
+// ============================================================
+// CHART INSTANCES
+// ============================================================
+let chartMonthly, chartLevel, chartYearly, chartLevelYear, chartTop2025;
+
+const LEVEL_COLORS = {
+  "Politeknik":   "#3b6fd4",
+  "Negeri":       "#f39c12",
+  "Kebangsaan":   "#27ae60",
+  "Antarabangsa": "#e74c3c",
+  "Komuniti":     "#9b59b6",
+  "Institusi":    "#1abc9c",
+  "JPPKK":        "#e67e22",
+};
+
+function getLevelBadge(lvl) {
+  const cls = {
+    "Politeknik":"politeknik","Negeri":"negeri","Kebangsaan":"kebangsaan",
+    "Antarabangsa":"antarabangsa","Komuniti":"komuniti","Institusi":"institusi","JPPKK":"jppkk"
+  }[lvl] || "other";
+  return `<span class="badge badge-${cls}">${lvl}</span>`;
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let currentPage = 1;
+const PAGE_SIZE = 15;
+let filteredData = [...DATA];
+
+// ============================================================
+// FILTERS
+// ============================================================
+function applyFilters() {
+  const year  = document.getElementById("filter-year").value;
+  const month = document.getElementById("filter-month").value;
+  const level = document.getElementById("filter-level").value;
+  const search= document.getElementById("filter-search").value.toLowerCase();
+
+  filteredData = DATA.filter(d => {
+    if (year  !== "all" && d.tahun !== parseInt(year))  return false;
+    if (month !== "all" && d.bulan !== parseInt(month)) return false;
+    if (level !== "all" && d.levelNorm !== level)       return false;
+    if (search && !d.tajuk.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  currentPage = 1;
+  renderAll();
+}
+
+function resetFilters() {
+  document.getElementById("filter-year").value  = "all";
+  document.getElementById("filter-month").value = "all";
+  document.getElementById("filter-level").value = "all";
+  document.getElementById("filter-search").value = "";
+  applyFilters();
+}
+
+// ============================================================
+// RENDER KPI
+// ============================================================
+function renderKPI() {
+  const all   = filteredData.length;
+  const y2024 = filteredData.filter(d=>d.tahun===2024).length;
+  const y2025 = filteredData.filter(d=>d.tahun===2025).length;
+  const y2026 = filteredData.filter(d=>d.tahun===2026).length;
+  const intl  = filteredData.filter(d=>d.levelNorm==="Antarabangsa").length;
+  const kbgn  = filteredData.filter(d=>d.levelNorm==="Kebangsaan").length;
+  const komn  = filteredData.filter(d=>d.levelNorm==="Komuniti").length;
+
+  document.getElementById("kpi-total").textContent = all;
+  document.getElementById("kpi-total-header").textContent = all;
+  document.getElementById("kpi-2024").textContent  = y2024;
+  document.getElementById("kpi-2025").textContent  = y2025;
+  document.getElementById("kpi-2026").textContent  = y2026;
+  document.getElementById("kpi-intl").textContent  = intl;
+  document.getElementById("kpi-kebangsaan").textContent = kbgn;
+  document.getElementById("kpi-komuniti").textContent   = komn;
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+function renderCharts() {
+  // --- Monthly Bar Chart ---
+  const labels = MONTHS.slice(1);
+  const months2024 = Array(12).fill(0);
+  const months2025 = Array(12).fill(0);
+  const months2026 = Array(12).fill(0);
+  filteredData.forEach(d => {
+    if (d.tahun===2024) months2024[d.bulan-1]++;
+    if (d.tahun===2025) months2025[d.bulan-1]++;
+    if (d.tahun===2026) months2026[d.bulan-1]++;
+  });
+
+  if (chartMonthly) chartMonthly.destroy();
+  chartMonthly = new Chart(document.getElementById("chartMonthly"), {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [
+        {label:"2024", data:months2024, backgroundColor:"rgba(201,168,76,0.8)", borderColor:"#c9a84c", borderWidth:1},
+        {label:"2025", data:months2025, backgroundColor:"rgba(0,59,111,0.75)", borderColor:"#003b6f", borderWidth:1},
+        {label:"2026", data:months2026, backgroundColor:"rgba(39,174,96,0.75)", borderColor:"#27ae60", borderWidth:1},
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{position:"top",labels:{font:{size:11}}},tooltip:{mode:"index"}},
+      scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}
+    }
+  });
+
+  // --- Doughnut – Level ---
+  const levelCounts = {};
+  filteredData.forEach(d => { levelCounts[d.levelNorm] = (levelCounts[d.levelNorm]||0)+1; });
+  const lKeys = Object.keys(levelCounts).sort((a,b)=>levelCounts[b]-levelCounts[a]);
+
+  if (chartLevel) chartLevel.destroy();
+  chartLevel = new Chart(document.getElementById("chartLevel"), {
+    type: "doughnut",
+    data: {
+      labels: lKeys,
+      datasets: [{data: lKeys.map(k=>levelCounts[k]), backgroundColor: lKeys.map(k=>LEVEL_COLORS[k]||"#aaa"), borderWidth:2}]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{position:"right",labels:{font:{size:11},boxWidth:14}}}
+    }
+  });
+
+  // --- Bar – Yearly total ---
+  const totals = [2024,2025,2026].map(y=>filteredData.filter(d=>d.tahun===y).length);
+  if (chartYearly) chartYearly.destroy();
+  chartYearly = new Chart(document.getElementById("chartYearly"), {
+    type: "bar",
+    data: {
+      labels: ["2024","2025","2026"],
+      datasets: [{
+        label:"Jumlah Aktiviti",
+        data: totals,
+        backgroundColor: ["rgba(201,168,76,0.85)","rgba(0,59,111,0.8)","rgba(39,174,96,0.8)"],
+        borderColor: ["#c9a84c","#003b6f","#27ae60"],
+        borderWidth: 2, borderRadius: 5
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{display:false},datalabels:{display:false}},
+      scales:{y:{beginAtZero:true,ticks:{stepSize:5}}}}
+  });
+
+  // --- Stacked bar – Level by Year ---
+  const levelsByYear = {};
+  const allLvls = [...new Set(DATA.map(d=>d.levelNorm))];
+  [2024,2025,2026].forEach(y => {
+    levelsByYear[y] = {};
+    allLvls.forEach(l => { levelsByYear[y][l] = filteredData.filter(d=>d.tahun===y && d.levelNorm===l).length; });
+  });
+  if (chartLevelYear) chartLevelYear.destroy();
+  chartLevelYear = new Chart(document.getElementById("chartLevelYear"), {
+    type:"bar",
+    data:{
+      labels:["2024","2025","2026"],
+      datasets: allLvls.map(l=>({
+        label:l,
+        data:[2024,2025,2026].map(y=>levelsByYear[y][l]),
+        backgroundColor: LEVEL_COLORS[l]||"#aaa",
+        stack:"stack"
+      }))
+    },
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{position:"right",labels:{font:{size:10},boxWidth:12}}},
+      scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}
+  });
+
+  // --- Horizontal bar – 2025 monthly (most active) ---
+  const m2025 = Array(12).fill(0);
+  DATA.filter(d=>d.tahun===2025).forEach(d=>m2025[d.bulan-1]++);
+  if (chartTop2025) chartTop2025.destroy();
+  chartTop2025 = new Chart(document.getElementById("chartTop2025"), {
+    type:"bar",
+    data:{
+      labels: MONTHS_FULL.slice(1),
+      datasets:[{label:"Bilangan",data:m2025,backgroundColor:"rgba(0,59,111,0.75)",borderColor:"#003b6f",borderWidth:1,borderRadius:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:true,indexAxis:"y",
+      plugins:{legend:{display:false}},
+      scales:{x:{beginAtZero:true,ticks:{stepSize:2}}}}
+  });
+}
+
+// ============================================================
+// TABLE
+// ============================================================
+function renderTable() {
+  const start = (currentPage-1)*PAGE_SIZE;
+  const slice = filteredData.slice(start, start+PAGE_SIZE);
+  const tbody = document.getElementById("table-body");
+  tbody.innerHTML = slice.map((d,i)=>`
+    <tr style="cursor:${d.laporan?'pointer':'default'}" ${d.laporan?`onclick="openLaporan('${encodeURIComponent(d.laporan)}','${encodeURIComponent(d.tajuk)}','${encodeURIComponent(d.tarikh)}','${encodeURIComponent(d.peringkat)}')" title="Klik untuk lihat laporan"`:''}>
+      <td>${start+i+1}</td>
+      <td><b>${d.tahun}</b></td>
+      <td>${MONTHS_FULL[d.bulan]}</td>
+      <td>${d.tajuk}${d.laporan?` <span style="font-size:11px;color:#3b82d4;" title="Laporan tersedia">📄</span>`:''}</td>
+      <td>${d.tarikh}</td>
+      <td>${getLevelBadge(d.levelNorm)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("table-info").textContent =
+    `Menunjukkan ${start+1}–${Math.min(start+PAGE_SIZE, filteredData.length)} daripada ${filteredData.length} rekod`;
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredData.length / PAGE_SIZE);
+  const pag = document.getElementById("pagination");
+  if (total <= 1) { pag.innerHTML = ""; return; }
+  let html = "";
+  for (let i=1; i<=total; i++) {
+    html += `<button class="page-btn${i===currentPage?" active":""}" onclick="goPage(${i})">${i}</button>`;
+  }
+  pag.innerHTML = html;
+}
+
+function goPage(p) { currentPage = p; renderTable(); }
+
+// ============================================================
+// LAPORAN
+// ============================================================
+function openLaporan(encodedPath, encodedTajuk, encodedTarikh, encodedPeringkat) {
+  const path = decodeURIComponent(encodedPath);
+  // Jika URL Drive penuh — buka terus
+  if (path.startsWith('http')) {
+    window.open(path, '_blank');
+    return;
+  }
+  // Path lokal — buka laporan.html sebagai viewer
+  const params = new URLSearchParams({
+    laporan: encodedPath,
+    tajuk: encodedTajuk,
+    tarikh: encodedTarikh,
+    peringkat: encodedPeringkat
+  });
+  window.open('laporan.html?' + params.toString(), '_blank');
+}
+
+// ============================================================
+// MAIN RENDER
+// ============================================================
+function renderAll() {
+  renderKPI();
+  renderCharts();
+  renderTable();
+}
+
+// ============================================================
+// LOAD DATA — dari Apps Script (Sheets) atau fallback ke RAW_DATA
+// ============================================================
+async function loadFromSheets() {
+  if (APPS_SCRIPT_URL === 'PASTE_WEB_APP_URL_DI_SINI') {
+    // Belum dikonfigurasi — guna RAW_DATA sedia ada
+    return;
+  }
+  try {
+    const res  = await fetch(APPS_SCRIPT_URL);
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) return;
+
+    DATA = rows.map(r => ({
+      tahun:     parseInt(r.tahun)  || 0,
+      bulan:     parseInt(r.bulan)  || 0,
+      tajuk:     r.tajuk     || '',
+      tarikh:    r.tarikh    || '',
+      peringkat: r.peringkat || '',
+      laporan:   r.driveViewUrl || r.driveFileId
+                   ? 'https://drive.google.com/file/d/' + r.driveFileId + '/view'
+                   : '',
+      levelNorm: normalizeLevel(r.peringkat)
+    }));
+    filteredData = [...DATA];
+  } catch(e) {
+    console.warn('Gagal load dari Sheets, guna data lokal.', e);
+  }
+}
+
+// INIT
+window.addEventListener('load', async function() {
+  await loadFromSheets();
+  filteredData = [...DATA];
+  renderAll();
+});
+</script>
+</body>
+</html>
