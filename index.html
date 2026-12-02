@@ -892,6 +892,26 @@ function renderAll() {
 }
 
 // ============================================================
+// FORMAT TARIKH — tukar ISO format ke dd/mm/yyyy
+// ============================================================
+function formatTarikh_(val) {
+  if (!val) return '';
+  // Kalau dah dalam format normal (ada '/' atau 'Apr' dll) — biarkan
+  if (typeof val === 'string' && !val.includes('T')) return val;
+  // Kalau ISO format: 2024-01-03T16:00:00.000Z
+  try {
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return val;
+    const day   = String(d.getUTCDate()).padStart(2, '0');
+    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const year  = d.getUTCFullYear();
+    return day + '/' + month + '/' + year;
+  } catch(e) {
+    return val;
+  }
+}
+
+// ============================================================
 // LOAD DATA — dari Apps Script (Sheets) atau fallback ke RAW_DATA
 // ============================================================
 async function loadFromSheets() {
@@ -908,11 +928,13 @@ async function loadFromSheets() {
       tahun:     parseInt(r.tahun)  || 0,
       bulan:     parseInt(r.bulan)  || 0,
       tajuk:     r.tajuk     || '',
-      tarikh:    r.tarikh    || '',
+      tarikh:    formatTarikh_(r.tarikh || ''),
       peringkat: r.peringkat || '',
-      laporan:   r.driveViewUrl || r.driveFileId
-                   ? 'https://drive.google.com/file/d/' + r.driveFileId + '/view'
-                   : '',
+      laporan:   r.driveViewUrl
+                   ? r.driveViewUrl
+                   : (r.driveFileId
+                       ? 'https://drive.google.com/file/d/' + r.driveFileId + '/view'
+                       : ''),
       levelNorm: normalizeLevel(r.peringkat)
     }));
     filteredData = [...DATA];
